@@ -6,7 +6,7 @@ Paste any ChatGPT, Gemini, Grok or Claude answer about crypto. Stale finds every
 
 - **Live:** https://stale-cmc.fly.dev (no login, opens on a real Gemini answer already checked; "Watch an agent fix itself" runs DeepSeek + Stale live)
 - **Track:** AI Agents and Automation
-- **Demo video (49 s):** [stale-cmc.fly.dev/demo.mp4](https://stale-cmc.fly.dev/demo.mp4)
+- **Demo video (42 s):** [stale-cmc.fly.dev/demo.mp4](https://stale-cmc.fly.dev/demo.mp4)
 
 ![Stale checking a Gemini answer](docs/screenshot.png)
 
