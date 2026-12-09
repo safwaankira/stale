@@ -74,6 +74,10 @@ OK | ETH CMC rank: said #2, CMC now #2 (exact)
 - Tickers are not unique (the map has several active `SOL`, `LUNA`, `AI` entries), so the map has to be pulled and ranked client-side.
 - 50 calls a minute on Basic means caching is mandatory for a public page.
 
+## Closest entry, and how Stale differs
+
+[Stopped Clock](https://dorahacks.io/buidl/53823) (Data and Visualisation track) also uses CMC price history on AI answers: it finds the single day a model's remembered prices match, across 45 models. Stale's job is different. It **corrects** one answer claim by claim (price, market cap, FDV, rank, supply, % change, dominance, Fear & Greed), shows the CMC field behind each mark, and is an **MCP tool an agent calls on its own draft** before replying. Dating the numbers is one step inside that check, not the product.
+
 ## Run it
 
 ```bash

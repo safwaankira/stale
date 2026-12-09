@@ -5,7 +5,7 @@ const { extractClaims, buildIndex } = require('../lib/extract');
 const { judge } = require('../lib/verify');
 
 const coin = (id, name, symbol, rank) => ({ id, name, symbol, slug: name.toLowerCase(), cmc_rank: rank, quote: { USD: {} } });
-const coins = [coin(1, 'Bitcoin', 'BTC', 1), coin(1027, 'Ethereum', 'ETH', 2), coin(825, 'Tether USDt', 'USDT', 3), coin(52, 'XRP', 'XRP', 4), coin(5426, 'Solana', 'SOL', 7), coin(9999, 'Cap', 'CAP', 250)];
+const coins = [coin(1, 'Bitcoin', 'BTC', 1), coin(1027, 'Ethereum', 'ETH', 2), coin(825, 'Tether USDt', 'USDT', 3), coin(52, 'XRP', 'XRP', 4), coin(5426, 'Solana', 'SOL', 7), coin(9999, 'Cap', 'CAP', 250), coin(74, 'Dogecoin', 'DOGE', 9)];
 const index = buildIndex(coins, [{ symbol: 'SOL' }, { symbol: 'SOL' }, { symbol: 'BTC' }]);
 const kinds = (t) => extractClaims(t, index).claims.map(c => [c.kind, c.mention ? c.mention.coin.symbol : null, c.value]);
 
@@ -58,4 +58,8 @@ test('verdict rules', () => {
   assert.strictEqual(judge('rank', 2, 2).verdict, 'correct');
   assert.strictEqual(judge('btc_dominance', 57, 56.2).verdict, 'correct');
   assert.strictEqual(judge('max_supply', 21e6, null).verdict, 'unverifiable');
+});
+
+test('cents and lowercase k', () => {
+  assert.deepStrictEqual(kinds('Dogecoin trades around 15 cents. Bitcoin is at $95k.'), [['price', 'DOGE', 0.15], ['price', 'BTC', 95000]]);
 });
