@@ -298,7 +298,7 @@ function drawAgent(r, recorded) {
     <div class="step"><h4>1 · Draft from memory · <b>${d.wrong} of ${d.checked} wrong</b></h4>${markText(d.text, d.claims)}</div>
     <div class="step"><h4>2 · Tool call: check_crypto_claims</h4><pre>${esc(t.text)}</pre></div>
     <div class="step ${f.wrong ? '' : 'ok'}"><h4>3 · Rewritten, re-checked · <b>${f.wrong} of ${f.checked} wrong</b></h4>${markText(f.text, f.claims)}</div>`;
-  $('#agent-note').textContent = `${r.model} · ${recorded ? 'recorded run ' + r.checked_at.slice(0, 16).replace('T', ' ') + ' UTC' : 'live run, ' + (r.ms / 1000).toFixed(1) + ' s'} · step 3 is checked again by Stale against CoinMarketCap, not taken on trust`;
+  $('#agent-note').textContent = `${r.model} · ${recorded ? 'recorded run from bench/agent-loop.js (' + (r.run_at || r.checked_at).slice(0, 10) + '), re-checked ' + r.checked_at.slice(0, 16).replace('T', ' ') + ' UTC; press Run for a live one' : 'live run, ' + (r.ms / 1000).toFixed(1) + ' s'} · step 3 is checked again by Stale against CoinMarketCap, not taken on trust`;
 }
 $('#agent-go').addEventListener('click', async () => {
   const q = $('#agent-q').value.trim(); if (!q) return;
@@ -310,7 +310,7 @@ $('#agent-go').addEventListener('click', async () => {
   } catch (e) { $('#agent-err').textContent = e.message; $('#agent-note').textContent = ''; }
   finally { $('#agent-go').disabled = false; }
 });
-fetch('/agent-sample.json').then(r => r.ok ? r.json() : null).then(r => { if (r) drawAgent(r, true); }).catch(() => {});
+fetch('/agent-sample.json').then(r => r.ok ? r.json() : null).then(r => { if (r) { $('#agent-q').value = r.question; drawAgent(r, true); } }).catch(() => {});
 
 function focusClaim(id) {
   document.querySelectorAll('.active').forEach(e => e.classList.remove('active'));
