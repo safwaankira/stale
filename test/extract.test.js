@@ -94,3 +94,7 @@ test('a range is right when the real value falls inside it', () => {
   assert.strictEqual(judge('price', 150, 140, 130, 170).verdict, 'correct');
   assert.strictEqual(judge('price', 150, 62, 130, 170).verdict, 'wrong');
 });
+
+test('"has been trading" is a live claim, not hedged history', () => {
+  assert.deepStrictEqual(kinds('XRP price has been trading in the $2.00–2.40 range recently.').map(k => k[0]), ['price']);
+});

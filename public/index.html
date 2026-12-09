@@ -236,7 +236,9 @@ function render(text, r, meta) {
   $('#calls').textContent = r.calls.map(c => `${c.endpoint} (${c.cached ? 'cached' : c.ms + ' ms'})`).join(' · ');
 
   const worst = s.worst;
-  if (worst) { $('#h-old').textContent = worst.claimed_text; $('#h-new').textContent = worst.actual_text; document.querySelector('h1').firstChild.textContent = `${meta ? 'Your AI says' : 'Your text says'} ${worst.coin ? worst.coin.name + "'s " : 'the '}${worst.label} is `; }
+  if (!s.checked) { document.querySelector('h1').firstChild.textContent = 'This answer gave no numbers to check '; $('#h-old').textContent = ''; $('#h-new').textContent = ''; }
+  else if (!worst) { document.querySelector('h1').firstChild.textContent = 'Every number in this answer checks out '; $('#h-old').textContent = ''; $('#h-new').textContent = '✓'; }
+  else if (worst) { $('#h-old').textContent = worst.claimed_text; $('#h-new').textContent = worst.actual_text; document.querySelector('h1').firstChild.textContent = `${meta ? 'Your AI says' : 'Your text says'} ${worst.coin ? worst.coin.name + "'s " : 'the '}${worst.label} is `; }
 }
 
 const fmtShort = v => v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : v >= 1000 ? '$' + Math.round(v).toLocaleString('en-US') : '$' + v.toFixed(2);
