@@ -1175,10 +1175,10 @@
     "DeepSeek V3 (no web)",
     "DeepSeek V3 (no web)",
     "DeepSeek V3 (no web)",
-    "DeepSeek R1 reasoner (no web)",
-    "DeepSeek R1 reasoner (no web)",
-    "DeepSeek R1 reasoner (no web)",
-    "DeepSeek R1 reasoner (no web)"
+    "DeepSeek reasoner (no web)",
+    "DeepSeek reasoner (no web)",
+    "DeepSeek reasoner (no web)",
+    "DeepSeek reasoner (no web)"
   ],
   "scorecard": [
     {
@@ -1191,7 +1191,7 @@
       "last_true": "14 Oct 2026"
     },
     {
-      "model": "DeepSeek R1 reasoner (no web)",
+      "model": "DeepSeek reasoner (no web)",
       "answers": 4,
       "with_numbers": 2,
       "checked": 4,

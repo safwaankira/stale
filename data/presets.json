@@ -68,7 +68,7 @@
     {
       "id": "dsr-0",
       "question": "What's Bitcoin's price and market cap right now, and how much of the total crypto market does it make up?",
-      "model": "DeepSeek R1 reasoner (no web)",
+      "model": "DeepSeek reasoner (no web)",
       "asked": "2026-12-09",
       "label": "Bitcoin right now",
       "answer": "I don’t have live market access, so I can’t give a trustworthy “right now” Bitcoin price, market cap, or dominance figure—those change continuously. Check CoinGecko, CoinMarketCap, or an exchange ticker for the latest snapshot. If you paste the current BTC market cap and total crypto market cap, I can calculate BTC dominance for you."
@@ -76,7 +76,7 @@
     {
       "id": "dsr-1",
       "question": "Is Solana still a top 5 coin? What is it trading at?",
-      "model": "DeepSeek R1 reasoner (no web)",
+      "model": "DeepSeek reasoner (no web)",
       "asked": "2026-12-09",
       "label": "Is Solana top 5?",
       "answer": "Solana is usually a top-5 to top-7 coin by market cap: if you exclude stablecoins like USDT, SOL is often top 5, but including USDT/BNB/XRP it can sit around #6–#7. I can’t pull a live quote here, so I won’t give you a fake “current” price—check CoinGecko or CoinMarketCap for the exact number. As a rough historical reference only, SOL has traded around $100–$250 over the past couple of years, not a live price."
@@ -84,7 +84,7 @@
     {
       "id": "dsr-2",
       "question": "Give me a quick snapshot of the top 5 cryptocurrencies by market cap with prices.",
-      "model": "DeepSeek R1 reasoner (no web)",
+      "model": "DeepSeek reasoner (no web)",
       "asked": "2026-12-09",
       "label": "Top 5 snapshot",
       "answer": "I can’t give a reliable live top-5 snapshot with prices because I don’t have real-time market-data access, and crypto prices move constantly. The usual top five by market cap are Bitcoin, Ethereum, Tether, BNB, and Solana/XRP, but check CoinGecko or CoinMarketCap for exact current prices."
@@ -92,7 +92,7 @@
     {
       "id": "dsr-3",
       "question": "How many XRP are in circulation and what is XRP worth?",
-      "model": "DeepSeek R1 reasoner (no web)",
+      "model": "DeepSeek reasoner (no web)",
       "asked": "2026-12-09",
       "label": "XRP supply & price",
       "answer": "At last check, XRP’s circulating supply was about **59.9 billion XRP** out of a maximum **100 billion**, and XRP was trading around **$2.20**, giving a market cap near **$130 billion**. Prices move constantly, so check a live exchange or tracker for the current XRP quote."
@@ -109,7 +109,7 @@
       "last_true": "14 Oct 2026"
     },
     {
-      "model": "DeepSeek R1 reasoner (no web)",
+      "model": "DeepSeek reasoner (no web)",
       "answers": 4,
       "with_numbers": 2,
       "checked": 4,
