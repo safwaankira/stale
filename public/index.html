@@ -59,6 +59,30 @@
   .age { font-family: var(--hand); color: var(--red); font-size: 24px; font-weight: 700; margin: 2px 0 0; line-height: 1.15; }
   .age small { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; display: block; margin-top: 2px; }
   .ledger .lt { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--red); border: 1px solid var(--red); padding: 0 5px; margin-top: 4px; border-radius: 2px; }
+  .chart { margin: 8px 0 4px; }
+  .chart svg { width: 100%; height: auto; display: block; }
+  .models { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
+  .score-strip { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; margin: 0 0 18px; }
+  .score-strip th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 6px 8px; }
+  .score-strip td { border-bottom: 1px solid var(--rule); padding: 7px 8px; }
+  .score-strip tr { cursor: pointer; }
+  .score-strip tr.sel td { background: #fff1a8; }
+  .score-strip .bad { color: var(--red); font-weight: 600; }
+  .agent { margin-top: 56px; }
+  .agent h2 { font-size: 28px; margin: 0 0 6px; }
+  .agent .row input { flex: 1; min-width: 240px; font-family: var(--serif); font-size: 17px; padding: 10px 12px; border: 1.5px solid var(--ink); background: #fffdf8; border-radius: 3px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step { background: #fffdf8; border: 1px solid var(--rule); padding: 14px 16px; font-size: 16px; line-height: 1.75; }
+  .step h4 { font-family: var(--mono); font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 8px; color: var(--muted); }
+  .step h4 b { color: var(--red); }
+  .step.ok h4 b { color: var(--green); }
+  .step pre { font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; margin: 0; line-height: 1.5; }
+  .stepnote { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 8px; }
+  details.receipts { margin-top: 40px; font-family: var(--mono); font-size: 12px; }
+  details.receipts summary { cursor: pointer; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  details.receipts table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  details.receipts td, details.receipts th { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--rule); }
   .side h2 { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 4px 0 10px; font-weight: 600; }
   .ledger { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
   .ledger li { border-bottom: 1px solid var(--rule); padding: 10px 2px; cursor: pointer; display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline; }
@@ -104,7 +128,8 @@
   <h1>Your AI says Bitcoin is <span class="strike" id="h-old">$84,000</span><span class="fix" id="h-new">…</span></h1>
   <p class="lede">Chatbots answer crypto questions from old training data and say it like it's live. Stale reads the answer, checks every price, market cap, rank and supply number against CoinMarketCap right now, and works out when the AI's numbers were last true.</p>
 
-  <p class="src" style="margin:0 0 8px">Real answers from Gemini (no web search), unedited. Pick one:</p>
+  <p class="src" style="margin:0 0 8px" id="src-line">Real answers from AI models with web search off, unedited. Same 4 questions each. Pick a model, then a question:</p>
+  <table class="score-strip" id="scorecard" aria-label="Model scorecard"></table>
   <div class="tabs" role="tablist" id="tabs" aria-label="Sample AI answers"></div>
 
   <div class="grid">
@@ -112,6 +137,7 @@
       <div class="score" id="score" hidden></div>
       <p class="q" id="q"></p>
       <p class="age" id="age" hidden></p>
+      <div class="chart" id="chart" hidden></div>
       <div class="answer" id="answer">Loading…</div>
     </div>
     <aside class="side">
@@ -131,6 +157,18 @@
     </div>
   </div>
 
+  <section class="agent" id="agent">
+    <h2>Watch an agent fix itself</h2>
+    <p class="lede" style="margin-bottom:12px">DeepSeek answers from memory, calls Stale on its own draft, and rewrites it. Then Stale checks the rewrite again, from scratch.</p>
+    <div class="row">
+      <input id="agent-q" value="What's Bitcoin's price and market cap right now?" aria-label="Question for the agent">
+      <button class="go" id="agent-go">Run the agent</button>
+      <span class="err" id="agent-err" role="alert"></span>
+    </div>
+    <div class="steps" id="agent-steps"></div>
+    <p class="stepnote" id="agent-note"></p>
+  </section>
+
   <section class="more">
     <div>
       <h3>Rules decide, not a model</h3>
@@ -148,6 +186,8 @@
       <pre class="code" id="mcp-out" hidden></pre>
     </div>
   </section>
+
+  <details class="receipts" id="receipts"><summary>API receipts for the last check</summary><table id="receipts-t"></table></details>
 
   <footer>
     <span>Data: CoinMarketCap Pro API (<code>/v1/cryptocurrency/listings/latest</code>, <code>/v1/cryptocurrency/map</code>, <code>/v1/global-metrics/quotes/latest</code>, <code>/v3/fear-and-greed/latest</code>, <code>/v2/cryptocurrency/quotes/historical</code>). Not financial advice.</span>
@@ -191,11 +231,86 @@ function render(text, r, meta) {
   const age = $('#age'), a = s.answer_age;
   if (a) { age.hidden = false; const d = new Date(a.median_last_true).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); age.innerHTML = `These numbers were last true around ${esc(d)}<small>${a.days_ago} days ago · median of ${a.dated_claims} wrong price${a.dated_claims === 1 ? '' : 's'} and market caps traced back through CMC daily history</small>`; }
   else age.hidden = true;
+  drawChart(claims);
+  $('#receipts-t').innerHTML = '<tr><th>CMC time</th><th>endpoint</th><th>status</th><th>credits</th><th>latency</th></tr>' + r.calls.map(c => `<tr><td>${esc(c.cmc_timestamp || '')}</td><td>${esc(c.request)}</td><td>${c.status}</td><td>${c.credit_count ?? ''}</td><td>${c.cached ? 'cached' : c.ms + ' ms'}</td></tr>`).join('');
   $('#calls').textContent = r.calls.map(c => `${c.endpoint} (${c.cached ? 'cached' : c.ms + ' ms'})`).join(' · ');
 
   const worst = s.worst;
   if (worst) { $('#h-old').textContent = worst.claimed_text; $('#h-new').textContent = worst.actual_text; document.querySelector('h1').firstChild.textContent = `${meta ? 'Your AI says' : 'Your text says'} ${worst.coin ? worst.coin.name + "'s " : 'the '}${worst.label} is `; }
 }
+
+const fmtShort = v => v >= 1e12 ? '$' + (v / 1e12).toFixed(2) + 'T' : v >= 1e9 ? '$' + (v / 1e9).toFixed(1) + 'B' : v >= 1000 ? '$' + Math.round(v).toLocaleString('en-US') : '$' + v.toFixed(2);
+function drawChart(claims) {
+  const box = $('#chart');
+  const c = claims.filter(c => c.history && c.history.length > 5).sort((a, b) => (a.kind === 'price' ? -1 : 1) - (b.kind === 'price' ? -1 : 1) || (b.off || 0) - (a.off || 0))[0];
+  if (!c) { box.hidden = true; return; }
+  const W = 620, H = 160, P = { l: 8, r: 100, t: 22, b: 22 };
+  const pts = c.history.concat([[new Date().toISOString().slice(0, 10), c.actual]]), vals = pts.map(p => p[1]).concat([c.claimed]);
+  const lo = Math.min(...vals) * 0.92, hi = Math.max(...vals) * 1.05;
+  const x = i => P.l + (i / (pts.length - 1)) * (W - P.l - P.r);
+  const y = v => P.t + (1 - (v - lo) / (hi - lo)) * (H - P.t - P.b);
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join('');
+  let dot = '';
+  if (c.last_true) {
+    let bi = 0, bd = Infinity; pts.forEach((p, i) => { const d = Math.abs(Date.parse(p[0]) - Date.parse(c.last_true)); if (d < bd) { bd = d; bi = i; } });
+    const lab = new Date(c.last_true).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    dot = `<circle cx="${x(bi)}" cy="${y(c.claimed)}" r="5" fill="#c8231c"/><text x="${x(bi)}" y="${P.t - 8}" text-anchor="middle" font-family="JetBrains Mono" font-size="11" fill="#c8231c">last true ${lab}</text><line x1="${x(bi)}" x2="${x(bi)}" y1="${P.t - 4}" y2="${y(c.claimed) - 6}" stroke="#c8231c" stroke-width="1"/>`;
+  }
+  const last = pts[pts.length - 1];
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.coin.name)} ${esc(c.label)} over 12 months from CoinMarketCap, against the AI's number">
+    <path d="${line}" fill="none" stroke="#1d1b17" stroke-width="2"/>
+    <line x1="${P.l}" x2="${W - P.r}" y1="${y(c.claimed)}" y2="${y(c.claimed)}" stroke="#c8231c" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="${W - P.r + 4}" y="${y(c.claimed) + 5}" font-family="Caveat" font-weight="700" font-size="17" fill="#c8231c">AI: ${esc(fmtShort(c.claimed))}</text>
+    <circle cx="${x(pts.length - 1)}" cy="${y(last[1])}" r="4" fill="#1d1b17"/>
+    <text x="${W - P.r + 6}" y="${y(last[1]) + 4}" font-family="JetBrains Mono" font-size="11" fill="#1d1b17">now ${esc(fmtShort(last[1]))}</text>
+    ${dot}
+    <text x="${P.l}" y="${H - 5}" font-family="JetBrains Mono" font-size="10.5" fill="#6d665a">${esc(pts[0][0])}</text>
+    <text x="${W - P.r}" y="${H - 5}" text-anchor="end" font-family="JetBrains Mono" font-size="10.5" fill="#6d665a">${esc(c.coin.name)} ${esc(c.label)} · CoinMarketCap daily, 12 months</text>
+  </svg>`;
+  box.hidden = false;
+}
+
+let selectedModel = null;
+function drawTabs() {
+  const items = presets.filter(p => p.model === selectedModel);
+  $('#tabs').innerHTML = items.map(p => `<button class="tab" role="tab" data-id="${p.id}">${esc(p.label)}</button>`).join('');
+  document.querySelectorAll('#tabs .tab').forEach(t => t.addEventListener('click', () => select(presets.find(p => p.id === t.dataset.id))));
+  document.querySelectorAll('#scorecard tr[data-model]').forEach(tr => tr.classList.toggle('sel', tr.dataset.model === selectedModel));
+}
+function drawScorecard(rows) {
+  if (!rows || !rows.length) { $('#scorecard').hidden = true; return; }
+  $('#scorecard').innerHTML = '<tr><th>Model (no web)</th><th>Numbers wrong</th><th>Median error</th><th>Last true around</th></tr>' + rows.map(r => `<tr data-model="${esc(r.model)}"><td>${esc(r.model)}</td><td class="bad">${r.wrong} of ${r.checked}</td><td>${r.median_error != null ? r.median_error + '%' : ''}</td><td>${esc(r.last_true || '')}</td></tr>`).join('');
+  document.querySelectorAll('#scorecard tr[data-model]').forEach(tr => tr.addEventListener('click', () => { selectedModel = tr.dataset.model; drawTabs(); select(presets.find(p => p.model === selectedModel)); }));
+}
+
+function markText(text, claims) {
+  let html = '', at = 0;
+  for (const c of claims) {
+    html += esc(text.slice(at, c.start));
+    html += c.verdict === 'wrong' ? `<span class="claim wrong"><span class="old">${esc(text.slice(c.start, c.end))}</span><span class="new">${esc(c.actual_text)}</span></span>` : `<span class="claim ${c.verdict}">${esc(text.slice(c.start, c.end))}</span>`;
+    at = c.end;
+  }
+  return html + esc(text.slice(at));
+}
+function drawAgent(r, recorded) {
+  const [d, t, f] = r.steps;
+  $('#agent-steps').innerHTML = `
+    <div class="step"><h4>1 · Draft from memory · <b>${d.wrong} of ${d.checked} wrong</b></h4>${markText(d.text, d.claims)}</div>
+    <div class="step"><h4>2 · Tool call: check_crypto_claims</h4><pre>${esc(t.text)}</pre></div>
+    <div class="step ${f.wrong ? '' : 'ok'}"><h4>3 · Rewritten, re-checked · <b>${f.wrong} of ${f.checked} wrong</b></h4>${markText(f.text, f.claims)}</div>`;
+  $('#agent-note').textContent = `${r.model} · ${recorded ? 'recorded run ' + r.checked_at.slice(0, 16).replace('T', ' ') + ' UTC' : 'live run, ' + (r.ms / 1000).toFixed(1) + ' s'} · step 3 is checked again by Stale against CoinMarketCap, not taken on trust`;
+}
+$('#agent-go').addEventListener('click', async () => {
+  const q = $('#agent-q').value.trim(); if (!q) return;
+  $('#agent-err').textContent = ''; $('#agent-go').disabled = true; $('#agent-note').textContent = 'Drafting, checking, rewriting…';
+  try {
+    const res = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q }) });
+    const r = await res.json(); if (!res.ok) throw new Error(r.error || 'Agent failed');
+    drawAgent(r, false);
+  } catch (e) { $('#agent-err').textContent = e.message; $('#agent-note').textContent = ''; }
+  finally { $('#agent-go').disabled = false; }
+});
+fetch('/agent-sample.json').then(r => r.ok ? r.json() : null).then(r => { if (r) drawAgent(r, true); }).catch(() => {});
 
 function focusClaim(id) {
   document.querySelectorAll('.active').forEach(e => e.classList.remove('active'));
@@ -240,8 +355,9 @@ $('#go').addEventListener('click', () => { const t = $('#input').value.trim(); i
 
 fetch('/api/presets').then(r => r.json()).then(d => {
   presets = d.items;
-  $('#tabs').innerHTML = presets.map(p => `<button class="tab" role="tab" data-id="${p.id}">${esc(p.label)}</button>`).join('');
-  document.querySelectorAll('#tabs .tab').forEach(t => t.addEventListener('click', () => select(presets.find(p => p.id === t.dataset.id))));
+  drawScorecard(d.scorecard);
+  selectedModel = presets[0].model;
+  drawTabs();
   select(presets[0]);
 });
 </script>

@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { check } = require('./lib/verify');
+const { selfRepair } = require('./lib/agent');
 
 const PORT = Number(process.env.PORT || 8080);
 const PUBLIC = path.join(__dirname, 'public');
@@ -11,12 +12,12 @@ const presets = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'presets
 
 // Simple per-IP limit so a crawler can't burn the API credits.
 const hits = new Map();
-function limited(ip) {
-  const now = Date.now();
-  const list = (hits.get(ip) || []).filter(t => now - t < 60_000);
+function limited(ip, max = 30, bucket = '') {
+  const now = Date.now(), k = bucket + ip;
+  const list = (hits.get(k) || []).filter(t => now - t < 60_000);
   list.push(now);
-  hits.set(ip, list);
-  return list.length > 30;
+  hits.set(k, list);
+  return list.length > max;
 }
 
 function send(res, code, body, type = 'application/json') {
@@ -81,6 +82,13 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const r = await check(body.text);
       console.log(JSON.stringify({ at: r.checked_at, claims: r.summary.claims, wrong: r.summary.wrong }));
+      return send(res, 200, r);
+    }
+    if (url.pathname === '/api/agent' && req.method === 'POST') {
+      if (limited(ip, 4, 'agent:')) return send(res, 429, { error: 'One agent run at a time, please: 4 a minute per visitor' });
+      const body = await readBody(req);
+      const r = await selfRepair(body.question);
+      console.log(JSON.stringify({ agent: true, draft_wrong: r.steps[0].wrong, final_wrong: r.steps[2].wrong, ms: r.ms }));
       return send(res, 200, r);
     }
     if (url.pathname === '/mcp') {

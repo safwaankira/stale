@@ -33,5 +33,16 @@
       "answer": "Based on my built-in knowledge, XRP has approximately 58 billion tokens in circulating supply out of a fixed maximum supply of 100 billion, with most of the remaining tokens locked in Ripple's programmatic escrow wallets. At a trading price around $2.30 per XRP, its circulating market cap sits near $133 billion, placing it at rank #4 globally. Its fully diluted valuation across all 100 billion tokens works out to roughly $230 billion.",
       "label": "XRP supply & price"
     }
-  ]
+  ],
+  "scorecard": [
+    {
+      "model": "Gemini (no web)",
+      "answers": 4,
+      "checked": 32,
+      "wrong": 23,
+      "median_error": 65,
+      "last_true": "5 Nov 2026"
+    }
+  ],
+  "scorecard_at": "2026-12-09T14:53:47.059Z"
 }

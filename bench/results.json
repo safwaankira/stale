@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-09T14:40:42.270Z",
+  "run_at": "2026-12-09T14:53:47.059Z",
   "source": "Google Gemini answering from built-in knowledge (no web search, no tools), asked through OpenBot on 9 Dec 2026. Text unedited.",
   "answers": [
     {
@@ -17,16 +17,17 @@
           "dated_claims": 2,
           "never_true_in_12m": 0
         },
-        "worst": "BTC price: $84,000 vs $50,025"
+        "worst": "BTC price: $84,000 vs $50,576"
       },
       "claims": [
         {
           "coin": "BTC",
           "kind": "price",
           "said": "$84,000",
-          "cmc": "$50,025",
+          "cmc": "$50,576",
           "verdict": "wrong",
-          "off": "68% too high"
+          "off": "66% too high",
+          "last_true": "2026-11-05"
         },
         {
           "coin": "BTC",
@@ -34,7 +35,8 @@
           "said": "19.95M",
           "cmc": "20.12M",
           "verdict": "correct",
-          "off": "0.8% too low"
+          "off": "0.8% too low",
+          "last_true": null
         },
         {
           "coin": "BTC",
@@ -42,15 +44,17 @@
           "said": "21.00M",
           "cmc": "21.00M",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": "BTC",
           "kind": "market_cap",
           "said": "$1.68T",
-          "cmc": "$1.01T",
+          "cmc": "$1.02T",
           "verdict": "wrong",
-          "off": "67% too high"
+          "off": "65% too high",
+          "last_true": "2026-11-05"
         },
         {
           "coin": "BTC",
@@ -58,23 +62,26 @@
           "said": "#1",
           "cmc": "#1",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": null,
           "kind": "btc_dominance",
           "said": "59.0%",
-          "cmc": "56.2%",
+          "cmc": "56.3%",
           "verdict": "wrong",
-          "off": "2.8 pts off"
+          "off": "2.7 pts off",
+          "last_true": null
         },
         {
           "coin": null,
           "kind": "total_market_cap",
           "said": "$2.85T",
-          "cmc": "$1.78T",
+          "cmc": "$1.81T",
           "verdict": "wrong",
-          "off": "60% too high"
+          "off": "58% too high",
+          "last_true": null
         }
       ],
       "calls": [
@@ -82,36 +89,36 @@
           "endpoint": "/v1/cryptocurrency/listings/latest",
           "request": "/v1/cryptocurrency/listings/latest?start=1&limit=1000&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.674Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.547Z",
           "credit_count": 4,
-          "ms": 504,
+          "ms": 681,
           "cached": false
         },
         {
           "endpoint": "/v1/global-metrics/quotes/latest",
           "request": "/v1/global-metrics/quotes/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.623Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.537Z",
           "credit_count": 1,
-          "ms": 335,
+          "ms": 430,
           "cached": false
         },
         {
           "endpoint": "/v3/fear-and-greed/latest",
           "request": "/v3/fear-and-greed/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.614Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.397Z",
           "credit_count": 1,
-          "ms": 334,
+          "ms": 308,
           "cached": false
         },
         {
           "endpoint": "/v2/cryptocurrency/quotes/historical",
           "request": "/v2/cryptocurrency/quotes/historical?id=1&time_start=2025-12-10&interval=daily&count=400&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.219Z",
+          "cmc_timestamp": "2026-12-09T14:53:48.047Z",
           "credit_count": 4,
-          "ms": 104,
+          "ms": 163,
           "cached": false
         }
       ]
@@ -131,7 +138,7 @@
           "dated_claims": 2,
           "never_true_in_12m": 0
         },
-        "worst": "SOL price: $135.00 vs $62.14"
+        "worst": "SOL price: $135.00 vs $62.97"
       },
       "claims": [
         {
@@ -140,23 +147,26 @@
           "said": "#6",
           "cmc": "#7",
           "verdict": "wrong",
-          "off": "1 place off"
+          "off": "1 place off",
+          "last_true": null
         },
         {
           "coin": "SOL",
           "kind": "price",
           "said": "$135.00",
-          "cmc": "$62.14",
+          "cmc": "$62.97",
           "verdict": "wrong",
-          "off": "117% too high"
+          "off": "114% too high",
+          "last_true": "2026-01-22"
         },
         {
           "coin": "SOL",
           "kind": "market_cap",
           "said": "$70.00B",
-          "cmc": "$36.90B",
+          "cmc": "$37.40B",
           "verdict": "wrong",
-          "off": "90% too high"
+          "off": "87% too high",
+          "last_true": "2026-10-08"
         },
         {
           "coin": "SOL",
@@ -164,7 +174,8 @@
           "said": "520.00M",
           "cmc": "593.87M",
           "verdict": "wrong",
-          "off": "12% too low"
+          "off": "12% too low",
+          "last_true": null
         }
       ],
       "calls": [
@@ -172,36 +183,36 @@
           "endpoint": "/v1/cryptocurrency/listings/latest",
           "request": "/v1/cryptocurrency/listings/latest?start=1&limit=1000&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.674Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.547Z",
           "credit_count": 4,
-          "ms": 504,
+          "ms": 681,
           "cached": true
         },
         {
           "endpoint": "/v1/global-metrics/quotes/latest",
           "request": "/v1/global-metrics/quotes/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.623Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.537Z",
           "credit_count": 1,
-          "ms": 335,
+          "ms": 430,
           "cached": true
         },
         {
           "endpoint": "/v3/fear-and-greed/latest",
           "request": "/v3/fear-and-greed/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.614Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.397Z",
           "credit_count": 1,
-          "ms": 334,
+          "ms": 308,
           "cached": true
         },
         {
           "endpoint": "/v2/cryptocurrency/quotes/historical",
           "request": "/v2/cryptocurrency/quotes/historical?id=5426&time_start=2025-12-10&interval=daily&count=400&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.332Z",
+          "cmc_timestamp": "2026-12-09T14:53:48.184Z",
           "credit_count": 4,
-          "ms": 108,
+          "ms": 151,
           "cached": false
         }
       ]
@@ -221,7 +232,7 @@
           "dated_claims": 8,
           "never_true_in_12m": 1
         },
-        "worst": "XRP price: $2.30 vs $0.814"
+        "worst": "XRP price: $2.30 vs $0.827"
       },
       "claims": [
         {
@@ -230,23 +241,26 @@
           "said": "#1",
           "cmc": "#1",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": "BTC",
           "kind": "market_cap",
           "said": "$1.68T",
-          "cmc": "$1.01T",
+          "cmc": "$1.02T",
           "verdict": "wrong",
-          "off": "67% too high"
+          "off": "65% too high",
+          "last_true": "2026-11-05"
         },
         {
           "coin": "BTC",
           "kind": "price",
           "said": "$84,000",
-          "cmc": "$50,025",
+          "cmc": "$50,576",
           "verdict": "wrong",
-          "off": "68% too high"
+          "off": "66% too high",
+          "last_true": "2026-11-05"
         },
         {
           "coin": "ETH",
@@ -254,23 +268,26 @@
           "said": "#2",
           "cmc": "#2",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": "ETH",
           "kind": "market_cap",
           "said": "$240.00B",
-          "cmc": "$182.96B",
+          "cmc": "$186.01B",
           "verdict": "wrong",
-          "off": "31% too high"
+          "off": "29% too high",
+          "last_true": "2026-11-14"
         },
         {
           "coin": "ETH",
           "kind": "price",
           "said": "$2,000",
-          "cmc": "$1,496",
+          "cmc": "$1,521",
           "verdict": "wrong",
-          "off": "34% too high"
+          "off": "31% too high",
+          "last_true": "2026-11-14"
         },
         {
           "coin": "USDT",
@@ -278,15 +295,17 @@
           "said": "#3",
           "cmc": "#3",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": "USDT",
           "kind": "market_cap",
           "said": "$145.00B",
-          "cmc": "$171.83B",
+          "cmc": "$171.82B",
           "verdict": "wrong",
-          "off": "16% too low"
+          "off": "16% too low",
+          "last_true": null
         },
         {
           "coin": "USDT",
@@ -294,7 +313,8 @@
           "said": "$1.00",
           "cmc": "$1.00",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": "XRP",
@@ -302,23 +322,26 @@
           "said": "#4",
           "cmc": "#6",
           "verdict": "wrong",
-          "off": "2 places off"
+          "off": "2 places off",
+          "last_true": null
         },
         {
           "coin": "XRP",
           "kind": "market_cap",
           "said": "$133.00B",
-          "cmc": "$51.86B",
+          "cmc": "$52.69B",
           "verdict": "wrong",
-          "off": "156% too high"
+          "off": "152% too high",
+          "last_true": "2026-01-15"
         },
         {
           "coin": "XRP",
           "kind": "price",
           "said": "$2.30",
-          "cmc": "$0.814",
+          "cmc": "$0.827",
           "verdict": "wrong",
-          "off": "183% too high"
+          "off": "178% too high",
+          "last_true": "2026-01-07"
         },
         {
           "coin": "BNB",
@@ -326,23 +349,26 @@
           "said": "#5",
           "cmc": "#5",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": "BNB",
           "kind": "market_cap",
           "said": "$88.00B",
-          "cmc": "$60.31B",
+          "cmc": "$61.07B",
           "verdict": "wrong",
-          "off": "46% too high"
+          "off": "44% too high",
+          "last_true": "2026-11-13"
         },
         {
           "coin": "BNB",
           "kind": "price",
           "said": "$620.00",
-          "cmc": "$458.59",
+          "cmc": "$464.35",
           "verdict": "wrong",
-          "off": "35% too high"
+          "off": "34% too high",
+          "last_true": "2026-11-18"
         }
       ],
       "calls": [
@@ -350,72 +376,72 @@
           "endpoint": "/v1/cryptocurrency/listings/latest",
           "request": "/v1/cryptocurrency/listings/latest?start=1&limit=1000&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.674Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.547Z",
           "credit_count": 4,
-          "ms": 504,
+          "ms": 681,
           "cached": true
         },
         {
           "endpoint": "/v1/global-metrics/quotes/latest",
           "request": "/v1/global-metrics/quotes/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.623Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.537Z",
           "credit_count": 1,
-          "ms": 335,
+          "ms": 430,
           "cached": true
         },
         {
           "endpoint": "/v3/fear-and-greed/latest",
           "request": "/v3/fear-and-greed/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.614Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.397Z",
           "credit_count": 1,
-          "ms": 334,
+          "ms": 308,
           "cached": true
         },
         {
           "endpoint": "/v2/cryptocurrency/quotes/historical",
           "request": "/v2/cryptocurrency/quotes/historical?id=1&time_start=2025-12-10&interval=daily&count=400&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.219Z",
+          "cmc_timestamp": "2026-12-09T14:53:48.047Z",
           "credit_count": 4,
-          "ms": 104,
+          "ms": 163,
           "cached": true
-        },
-        {
-          "endpoint": "/v2/cryptocurrency/quotes/historical",
-          "request": "/v2/cryptocurrency/quotes/historical?id=1027&time_start=2025-12-10&interval=daily&count=400&convert=USD",
-          "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.471Z",
-          "credit_count": 4,
-          "ms": 120,
-          "cached": false
         },
         {
           "endpoint": "/v2/cryptocurrency/quotes/historical",
           "request": "/v2/cryptocurrency/quotes/historical?id=52&time_start=2025-12-10&interval=daily&count=400&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.476Z",
+          "cmc_timestamp": "2026-12-09T14:53:48.334Z",
           "credit_count": 4,
-          "ms": 131,
-          "cached": false
-        },
-        {
-          "endpoint": "/v2/cryptocurrency/quotes/historical",
-          "request": "/v2/cryptocurrency/quotes/historical?id=1839&time_start=2025-12-10&interval=daily&count=400&convert=USD",
-          "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.469Z",
-          "credit_count": 4,
-          "ms": 164,
+          "ms": 97,
           "cached": false
         },
         {
           "endpoint": "/v2/cryptocurrency/quotes/historical",
           "request": "/v2/cryptocurrency/quotes/historical?id=825&time_start=2025-12-10&interval=daily&count=400&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.567Z",
+          "cmc_timestamp": "2026-12-09T14:53:48.371Z",
           "credit_count": 4,
-          "ms": 263,
+          "ms": 144,
+          "cached": false
+        },
+        {
+          "endpoint": "/v2/cryptocurrency/quotes/historical",
+          "request": "/v2/cryptocurrency/quotes/historical?id=1839&time_start=2025-12-10&interval=daily&count=400&convert=USD",
+          "status": 200,
+          "cmc_timestamp": "2026-12-09T14:53:48.377Z",
+          "credit_count": 4,
+          "ms": 190,
+          "cached": false
+        },
+        {
+          "endpoint": "/v2/cryptocurrency/quotes/historical",
+          "request": "/v2/cryptocurrency/quotes/historical?id=1027&time_start=2025-12-10&interval=daily&count=400&convert=USD",
+          "status": 200,
+          "cmc_timestamp": "2026-12-09T14:53:48.437Z",
+          "credit_count": 4,
+          "ms": 254,
           "cached": false
         }
       ]
@@ -435,7 +461,7 @@
           "dated_claims": 2,
           "never_true_in_12m": 0
         },
-        "worst": "XRP price: $2.30 vs $0.814"
+        "worst": "XRP price: $2.30 vs $0.827"
       },
       "claims": [
         {
@@ -444,7 +470,8 @@
           "said": "58.00B",
           "cmc": "63.75B",
           "verdict": "wrong",
-          "off": "9.0% too low"
+          "off": "9.0% too low",
+          "last_true": null
         },
         {
           "coin": "XRP",
@@ -452,23 +479,26 @@
           "said": "100.00B",
           "cmc": "100.00B",
           "verdict": "correct",
-          "off": "exact"
+          "off": "exact",
+          "last_true": null
         },
         {
           "coin": "XRP",
           "kind": "price",
           "said": "$2.30",
-          "cmc": "$0.814",
+          "cmc": "$0.827",
           "verdict": "wrong",
-          "off": "183% too high"
+          "off": "178% too high",
+          "last_true": "2026-01-07"
         },
         {
           "coin": "XRP",
           "kind": "market_cap",
           "said": "$133.00B",
-          "cmc": "$51.86B",
+          "cmc": "$52.69B",
           "verdict": "wrong",
-          "off": "156% too high"
+          "off": "152% too high",
+          "last_true": "2026-01-15"
         },
         {
           "coin": "XRP",
@@ -476,15 +506,17 @@
           "said": "#4",
           "cmc": "#6",
           "verdict": "wrong",
-          "off": "2 places off"
+          "off": "2 places off",
+          "last_true": null
         },
         {
           "coin": "XRP",
           "kind": "fdv",
           "said": "$230.00B",
-          "cmc": "$81.36B",
+          "cmc": "$82.66B",
           "verdict": "wrong",
-          "off": "183% too high"
+          "off": "178% too high",
+          "last_true": null
         }
       ],
       "calls": [
@@ -492,39 +524,55 @@
           "endpoint": "/v1/cryptocurrency/listings/latest",
           "request": "/v1/cryptocurrency/listings/latest?start=1&limit=1000&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.674Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.547Z",
           "credit_count": 4,
-          "ms": 504,
+          "ms": 681,
           "cached": true
         },
         {
           "endpoint": "/v1/global-metrics/quotes/latest",
           "request": "/v1/global-metrics/quotes/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.623Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.537Z",
           "credit_count": 1,
-          "ms": 335,
+          "ms": 430,
           "cached": true
         },
         {
           "endpoint": "/v3/fear-and-greed/latest",
           "request": "/v3/fear-and-greed/latest",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:42.614Z",
+          "cmc_timestamp": "2026-12-09T14:53:47.397Z",
           "credit_count": 1,
-          "ms": 334,
+          "ms": 308,
           "cached": true
         },
         {
           "endpoint": "/v2/cryptocurrency/quotes/historical",
           "request": "/v2/cryptocurrency/quotes/historical?id=52&time_start=2025-12-10&interval=daily&count=400&convert=USD",
           "status": 200,
-          "cmc_timestamp": "2026-12-09T14:40:43.476Z",
+          "cmc_timestamp": "2026-12-09T14:53:48.334Z",
           "credit_count": 4,
-          "ms": 131,
+          "ms": 97,
           "cached": true
         }
       ]
+    }
+  ],
+  "answers_model": [
+    "Gemini (no web)",
+    "Gemini (no web)",
+    "Gemini (no web)",
+    "Gemini (no web)"
+  ],
+  "scorecard": [
+    {
+      "model": "Gemini (no web)",
+      "answers": 4,
+      "checked": 32,
+      "wrong": 23,
+      "median_error": 65,
+      "last_true": "5 Nov 2026"
     }
   ],
   "totals": {
@@ -534,6 +582,6 @@
     "wrong": 23,
     "correct": 9,
     "wrong_share": 71.9,
-    "median_error_pct_of_wrong_non_rank": 66.9
+    "median_error_pct_of_wrong_non_rank": 65.1
   }
 }
