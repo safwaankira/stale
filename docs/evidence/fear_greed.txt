@@ -1,0 +1,15 @@
+$ curl -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v3/fear-and-greed/latest"
+{
+    "data": {
+        "value": 5,
+        "update_time": "2026-12-09T13:38:10.032Z",
+        "value_classification": "Extreme fear"
+    },
+    "status": {
+        "timestamp": "2026-12-09T13:49:41.246Z",
+        "error_code": "0",
+        "error_message": "",
+        "elapsed": 4,
+        "credit_count": 1
+    }
+}

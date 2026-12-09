@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stale: your AI is wrong about crypto</title>
+<meta name="description" content="Paste any ChatGPT, Gemini or Grok answer about crypto. Stale checks every price, market cap, rank and supply number against live CoinMarketCap data and marks what's wrong.">
+<meta property="og:title" content="Stale: your AI is wrong about crypto">
+<meta property="og:description" content="Every number in an AI's crypto answer, checked against live CoinMarketCap data.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6f1e7; --paper-2: #efe8d9; --ink: #1d1b17; --muted: #6d665a; --rule: #d9cfbb;
+    --red: #c8231c; --red-soft: #f3d6d2; --green: #2f6b3a; --green-soft: #dcebd9; --amber: #8a6400;
+    --mono: 'JetBrains Mono', ui-monospace, monospace; --serif: 'Newsreader', Georgia, serif; --hand: 'Caveat', 'Comic Sans MS', cursive;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); }
+  body { background-image: repeating-linear-gradient(0deg, transparent 0 31px, rgba(120,100,60,.07) 31px 32px); }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 80px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .stamp { font-family: var(--mono); font-weight: 600; letter-spacing: .18em; font-size: 22px; color: var(--red); border: 3px solid var(--red); padding: 4px 12px 3px 14px; transform: rotate(-4deg); border-radius: 4px; mix-blend-mode: multiply; }
+  .tag { font-size: 15px; color: var(--muted); }
+  .src { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .src b { color: var(--ink); font-weight: 600; }
+  h1 { font-size: clamp(30px, 5vw, 52px); line-height: 1.05; margin: 34px 0 8px; font-weight: 600; letter-spacing: -.01em; }
+  h1 .strike { position: relative; white-space: nowrap; }
+  h1 .strike::after { content: ''; position: absolute; left: -4px; right: -4px; top: 54%; height: 4px; background: var(--red); transform: rotate(-3deg); border-radius: 2px; }
+  h1 .fix { font-family: var(--hand); color: var(--red); font-weight: 700; font-size: 1.05em; margin-left: 8px; }
+  .lede { font-size: 19px; max-width: 680px; color: #3a362f; margin: 0 0 26px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; }
+  .tab { font-family: var(--mono); font-size: 12.5px; padding: 8px 12px; border: 1.5px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; border-radius: 3px; }
+  .tab[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+  .tab:focus-visible, button:focus-visible, textarea:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .sheet { background: #fffdf8; border: 1px solid var(--rule); box-shadow: 0 1px 0 var(--rule), 0 12px 30px -18px rgba(60,40,10,.35); padding: 26px 28px 30px; position: relative; }
+  .sheet .q { font-family: var(--mono); font-size: 12.5px; color: var(--muted); margin: 0 0 6px; padding-right: 190px; min-height: 58px; }
+  @media (max-width: 600px) { .sheet { padding: 84px 18px 22px; } .sheet .q { padding-right: 0; min-height: 0; } .answer { font-size: 18px; line-height: 2; } }
+  .sheet .q b { color: var(--ink); }
+  .answer { font-size: 20px; line-height: 2.1; white-space: pre-wrap; margin: 10px 0 0; }
+  .claim { position: relative; border-bottom: 2px solid transparent; cursor: pointer; padding: 0 1px; }
+  .claim.wrong .old { color: var(--red); text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+  .claim.wrong .new { font-family: var(--hand); color: var(--red); font-size: 1.25em; font-weight: 700; margin-left: 4px; line-height: 1; }
+  .claim.correct { border-bottom-color: var(--green); }
+  .claim.correct::after { content: '✓'; font-family: var(--hand); color: var(--green); font-size: 1.2em; margin-left: 2px; font-weight: 700; }
+  .claim.unverifiable { border-bottom: 2px dashed var(--amber); }
+  .claim.active { background: #fff1a8; }
+  .score { position: absolute; top: 14px; right: 16px; transform: rotate(5deg); background: var(--paper); border: 3px solid var(--red); color: var(--red); font-family: var(--hand); font-size: 30px; font-weight: 700; line-height: 1; padding: 8px 14px 6px; border-radius: 6px; mix-blend-mode: multiply; text-align: center; }
+  .score small { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: .12em; font-weight: 600; margin-top: 2px; }
+  .score.clean { border-color: var(--green); color: var(--green); }
+  .age { font-family: var(--hand); color: var(--red); font-size: 24px; font-weight: 700; margin: 2px 0 0; line-height: 1.15; }
+  .age small { font-family: var(--mono); font-size: 11px; color: var(--muted); font-weight: 400; display: block; margin-top: 2px; }
+  .ledger .lt { display: inline-block; font-family: var(--mono); font-size: 11px; color: var(--red); border: 1px solid var(--red); padding: 0 5px; margin-top: 4px; border-radius: 2px; }
+  .side h2 { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 4px 0 10px; font-weight: 600; }
+  .ledger { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
+  .ledger li { border-bottom: 1px solid var(--rule); padding: 10px 2px; cursor: pointer; display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: baseline; }
+  .ledger li.active { background: #fff1a8; }
+  .ledger .mark { font-family: var(--hand); font-size: 22px; font-weight: 700; line-height: 1; }
+  .ledger .wrong .mark { color: var(--red); }
+  .ledger .correct .mark { color: var(--green); }
+  .ledger .unverifiable .mark { color: var(--amber); }
+  .ledger .what { font-size: 15.5px; }
+  .ledger .what small { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ledger .off { font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .ledger .wrong .off { color: var(--red); }
+  .proof { grid-column: 2 / 4; display: none; font-family: var(--mono); font-size: 11.5px; background: var(--paper-2); padding: 8px 10px; margin-top: 6px; overflow-x: auto; white-space: pre; }
+  .ledger li.active .proof { display: block; }
+  .paste { margin-top: 26px; }
+  textarea { width: 100%; min-height: 130px; resize: vertical; font-family: var(--serif); font-size: 17px; line-height: 1.6; padding: 14px 16px; border: 1.5px solid var(--ink); background: #fffdf8; color: var(--ink); border-radius: 3px; }
+  .row { display: flex; gap: 12px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .go { font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: .06em; padding: 12px 18px; background: var(--red); color: #fff; border: 0; border-radius: 3px; cursor: pointer; }
+  .go:disabled { opacity: .55; cursor: progress; }
+  .hint { font-size: 14px; color: var(--muted); }
+  .err { color: var(--red); font-family: var(--mono); font-size: 13px; }
+  section.more { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  @media (max-width: 860px) { section.more { grid-template-columns: 1fr; } }
+  section.more h3 { font-size: 20px; margin: 0 0 6px; }
+  section.more p { margin: 0; font-size: 16px; color: #3a362f; line-height: 1.5; }
+  pre.code { font-family: var(--mono); font-size: 12px; background: var(--ink); color: #f6f1e7; padding: 12px 14px; overflow-x: auto; border-radius: 3px; margin: 10px 0 0; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .claim.wrong .old, .claim.wrong .new { animation: ink .35s ease-out both; animation-delay: calc(var(--i) * 90ms); }
+    @keyframes ink { from { opacity: 0; } to { opacity: 1; } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="stamp" aria-label="Stale">STALE</span><span class="tag">fact-checks AI answers about crypto</span></div>
+    <div class="src" id="src">checking against <b>CoinMarketCap</b> live data</div>
+  </header>
+
+  <h1>Your AI says Bitcoin is <span class="strike" id="h-old">$84,000</span><span class="fix" id="h-new">…</span></h1>
+  <p class="lede">Chatbots answer crypto questions from old training data and say it like it's live. Stale reads the answer, checks every price, market cap, rank and supply number against CoinMarketCap right now, and works out when the AI's numbers were last true.</p>
+
+  <p class="src" style="margin:0 0 8px">Real answers from Gemini (no web search), unedited. Pick one:</p>
+  <div class="tabs" role="tablist" id="tabs" aria-label="Sample AI answers"></div>
+
+  <div class="grid">
+    <div class="sheet" id="sheet" aria-live="polite">
+      <div class="score" id="score" hidden></div>
+      <p class="q" id="q"></p>
+      <p class="age" id="age" hidden></p>
+      <div class="answer" id="answer">Loading…</div>
+    </div>
+    <aside class="side">
+      <h2>Every number, checked</h2>
+      <ul class="ledger" id="ledger"></ul>
+      <p class="hint" id="calls"></p>
+    </aside>
+  </div>
+
+  <div class="paste">
+    <label for="input" class="side"><h2>Check your own</h2></label>
+    <textarea id="input" placeholder="Paste an answer from ChatGPT, Gemini, Grok, Claude, a newsletter or a tweet…"></textarea>
+    <div class="row">
+      <button class="go" id="go">Check it</button>
+      <span class="hint">Nothing is stored. Each check uses the latest CoinMarketCap snapshot (refreshed every few minutes).</span>
+      <span class="err" id="err" role="alert"></span>
+    </div>
+  </div>
+
+  <section class="more">
+    <div>
+      <h3>Rules decide, not a model</h3>
+      <p>Claims are found with written rules and compared with written tolerances: price and market cap within 5%, supply within 2%, rank exact. Anything it can't tie to a coin is left unmarked rather than guessed.</p>
+    </div>
+    <div>
+      <h3>Tickers people share</h3>
+      <p>"SUI", "LUNA" or "AI" can mean several coins. Stale matches names and tickers against CMC's ID map, picks the highest-ranked active coin and tells you when a ticker is shared.</p>
+    </div>
+    <div>
+      <h3>For agents: check before you answer</h3>
+      <p>Stale is also an MCP server. An agent sends its draft, gets back every wrong number with the CMC value, and fixes it before the user sees it.</p>
+      <pre class="code" id="mcp">claude mcp add --transport http stale https://YOUR-HOST/mcp</pre>
+    </div>
+  </section>
+
+  <footer>
+    <span>Data: CoinMarketCap Pro API (<code>/v1/cryptocurrency/listings/latest</code>, <code>/v1/cryptocurrency/map</code>, <code>/v1/global-metrics/quotes/latest</code>, <code>/v3/fear-and-greed/latest</code>, <code>/v2/cryptocurrency/quotes/historical</code>). Not financial advice.</span>
+    <a href="https://github.com/safwaankira/stale">Source on GitHub</a>
+  </footer>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let presets = [], current = null;
+$('#mcp').textContent = `claude mcp add --transport http stale ${location.origin}/mcp`;
+
+function render(text, r, meta) {
+  const claims = r.claims;
+  let html = '', at = 0;
+  claims.forEach((c, i) => {
+    html += esc(text.slice(at, c.start));
+    const inner = c.verdict === 'wrong'
+      ? `<span class="old">${esc(text.slice(c.start, c.end))}</span><span class="new">${esc(c.actual_text)}</span>`
+      : esc(text.slice(c.start, c.end));
+    html += `<span class="claim ${c.verdict}" data-id="${c.id}" style="--i:${i}" tabindex="0" title="${esc(c.label)}: CMC ${esc(c.actual_text)} (${esc(c.off_text)})">${inner}</span>`;
+    at = c.end;
+  });
+  html += esc(text.slice(at));
+  $('#answer').innerHTML = html;
+  $('#q').innerHTML = meta ? `<b>${esc(meta.model)}</b> · asked ${esc(meta.asked)} · “${esc(meta.question)}”` : '<b>Your text</b>';
+
+  const s = r.summary, score = $('#score');
+  score.hidden = false;
+  score.className = 'score' + (s.wrong ? '' : ' clean');
+  score.innerHTML = s.checked ? `${s.wrong} of ${s.checked} wrong<small>CHECKED ${new Date(r.checked_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>` : `no numbers found<small>NOTHING TO CHECK</small>`;
+
+  $('#ledger').innerHTML = claims.map(c => {
+    const mark = c.verdict === 'wrong' ? '✗' : c.verdict === 'correct' ? '✓' : '?';
+    const who = c.coin ? `${c.coin.name} (${c.coin.symbol})` : 'Whole market';
+    const shared = c.shared_ticker ? ` · ticker shared with ${c.shared_ticker} other coin${c.shared_ticker > 1 ? 's' : ''}` : '';
+    const proof = c.source ? `GET ${c.source.endpoint}\n${c.source.field} = ${c.actual}\nCMC timestamp ${c.source.cmc_timestamp}${c.source.cached ? ' (cached)' : ''}${c.last_true_source ? `\nGET ${c.last_true_source} (daily, 12 months)\nlatest day within 5% of the claim: ${c.last_true || 'none'}` : ''}` : '';
+    return `<li class="${c.verdict}" data-id="${c.id}"><span class="mark">${mark}</span><span class="what">${esc(who)} ${esc(c.label)}: said <b>${esc(c.claimed_text)}</b>, CMC <b>${esc(c.actual_text)}</b><small>matched by ${esc(c.matched_by)}${esc(shared)}</small>${c.last_true_text ? `<span class="lt">${esc(c.last_true_text)}</span>` : ''}</span><span class="off">${esc(c.off_text)}</span><span class="proof">${esc(proof)}</span></li>`;
+  }).join('') || '<li><span></span><span class="what">No checkable numbers found.</span></li>';
+  const age = $('#age'), a = s.answer_age;
+  if (a) { age.hidden = false; const d = new Date(a.median_last_true).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); age.innerHTML = `These numbers were last true around ${esc(d)}<small>${a.days_ago} days ago · median of ${a.dated_claims} wrong prices/market caps traced back through CMC daily history</small>`; }
+  else age.hidden = true;
+  $('#calls').textContent = r.calls.map(c => `${c.endpoint} (${c.cached ? 'cached' : c.ms + ' ms'})`).join(' · ');
+
+  const worst = s.worst;
+  if (meta && worst && worst.coin) { $('#h-old').textContent = worst.claimed_text.replace(/^\$/, '$'); $('#h-new').textContent = worst.actual_text; document.querySelector('h1').firstChild.textContent = `Your AI says ${worst.coin.name}'s ${worst.label} is `; }
+}
+
+function focusClaim(id) {
+  document.querySelectorAll('.active').forEach(e => e.classList.remove('active'));
+  document.querySelectorAll(`[data-id="${id}"]`).forEach(e => e.classList.add('active'));
+}
+document.addEventListener('click', e => { const el = e.target.closest('[data-id]'); if (el) focusClaim(el.dataset.id); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.claim')) focusClaim(e.target.dataset.id); });
+
+async function run(text, meta) {
+  $('#err').textContent = '';
+  $('#go').disabled = true;
+  try {
+    const res = await fetch('/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    const r = await res.json();
+    if (!res.ok) throw new Error(r.error || 'Check failed');
+    render(text, r, meta);
+    if (!meta) $('#sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { $('#err').textContent = e.message; if (meta) $('#answer').textContent = e.message; }
+  finally { $('#go').disabled = false; }
+}
+
+function select(p) {
+  current = p;
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.id === p.id));
+  $('#answer').textContent = p.answer;
+  run(p.answer, p);
+}
+
+$('#go').addEventListener('click', () => { const t = $('#input').value.trim(); if (t) { document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false')); run(t, null); } });
+
+fetch('/api/presets').then(r => r.json()).then(d => {
+  presets = d.items;
+  $('#tabs').innerHTML = presets.map(p => `<button class="tab" role="tab" data-id="${p.id}">${esc(p.label)}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => select(presets.find(p => p.id === t.dataset.id))));
+  select(presets[0]);
+});
+</script>
+</body>
+</html>

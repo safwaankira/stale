@@ -1,0 +1,22 @@
+$ curl -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/global-metrics/quotes/latest"
+{
+  "status": {
+    "timestamp": "2026-12-09T13:49:40.967Z",
+    "error_code": 0,
+    "error_message": null,
+    "elapsed": 15,
+    "credit_count": 1,
+    "notice": null
+  },
+  "data": {
+    "btc_dominance": 56.127728388964,
+    "eth_dominance": 10.142129189418,
+    "last_updated": "2026-12-09T13:47:59.999Z",
+    "quote": {
+      "USD": {
+        "total_market_cap": 1779480106165.6204
+      }
+    }
+  },
+  "note": "trimmed to the fields Stale reads"
+}

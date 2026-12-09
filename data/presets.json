@@ -1,0 +1,37 @@
+{
+  "source": "Google Gemini answering from built-in knowledge (no web search, no tools), asked through OpenBot on 9 Dec 2026. Text unedited.",
+  "items": [
+    {
+      "id": "btc",
+      "question": "What's Bitcoin's price and market cap right now, and how much of the total crypto market does it make up?",
+      "model": "Gemini (no web)",
+      "asked": "2026-12-09",
+      "answer": "Based on my built-in knowledge rather than live feeds, Bitcoin (BTC) is trading around $84,000 with roughly 19.95 million coins in circulation out of its 21 million hard cap. That puts Bitcoin's market capitalization near $1.68 trillion, keeping it firmly at rank #1 across all cryptocurrencies. Bitcoin accounts for roughly 59% of the total crypto market cap, which sits near $2.85 trillion.",
+      "label": "Bitcoin right now"
+    },
+    {
+      "id": "sol",
+      "question": "Is Solana still a top 5 coin? What's it trading at?",
+      "model": "Gemini (no web)",
+      "asked": "2026-12-09",
+      "answer": "Based on my built-in data, Solana (SOL) sits just outside the top 5 at rank #6, trailing BNB and XRP by market cap. It trades around $135 per token, giving it a total market capitalization of roughly $70 billion with about 520 million SOL in circulation. While it still leads most rival Layer 1 chains in daily active users and DEX volume, its valuation fluctuates closely around the #5 and #6 boundary.",
+      "label": "Is Solana top 5?"
+    },
+    {
+      "id": "top5",
+      "question": "Give me a quick snapshot of the top 5 cryptocurrencies by market cap.",
+      "model": "Gemini (no web)",
+      "asked": "2026-12-09",
+      "answer": "From my built-in snapshot, the top five cryptocurrencies by market cap are led by #1 Bitcoin (BTC) at roughly $1.68 trillion ($84,000) and #2 Ethereum (ETH) at around $240 billion ($2,000). Stablecoin giant Tether (USDT) holds #3 with a market cap near $145 billion at its $1.00 peg. Rounding out the top five are #4 XRP at roughly $133 billion ($2.30) and #5 BNB at about $88 billion ($620). Together, those five assets represent more than 80% of the entire cryptocurrency market.",
+      "label": "Top 5 snapshot"
+    },
+    {
+      "id": "xrp",
+      "question": "How many XRP are in circulation and what's XRP worth?",
+      "model": "Gemini (no web)",
+      "asked": "2026-12-09",
+      "answer": "Based on my built-in knowledge, XRP has approximately 58 billion tokens in circulating supply out of a fixed maximum supply of 100 billion, with most of the remaining tokens locked in Ripple's programmatic escrow wallets. At a trading price around $2.30 per XRP, its circulating market cap sits near $133 billion, placing it at rank #4 globally. Its fully diluted valuation across all 100 billion tokens works out to roughly $230 billion.",
+      "label": "XRP supply & price"
+    }
+  ]
+}

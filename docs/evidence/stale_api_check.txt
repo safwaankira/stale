@@ -1,0 +1,142 @@
+$ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application/json" -d '{"text":"ETH trades at $4,000 and is ranked #2."}'
+{
+    "checked_at": "2026-12-09T13:49:48.943Z",
+    "summary": {
+        "claims": 2,
+        "checked": 2,
+        "correct": 1,
+        "wrong": 1,
+        "unverifiable": 0,
+        "worst": {
+            "id": 1,
+            "kind": "price",
+            "label": "price",
+            "start": 14,
+            "end": 20,
+            "raw": "$4,000",
+            "claimed": 4000,
+            "claimed_text": "$4,000",
+            "actual": 1477.054247766691,
+            "actual_text": "$1,477",
+            "verdict": "wrong",
+            "off": 170.81,
+            "off_text": "171% too high",
+            "coin": {
+                "id": 1027,
+                "name": "Ethereum",
+                "symbol": "ETH",
+                "slug": "ethereum",
+                "rank": 2
+            },
+            "matched_by": "name",
+            "shared_ticker": 0,
+            "source": {
+                "endpoint": "/v1/cryptocurrency/listings/latest",
+                "field": "data[id=1027].quote.USD.price",
+                "cmc_timestamp": "2026-12-09T13:49:48.349Z",
+                "last_updated": "2026-12-09T13:49:47.324Z",
+                "cached": false
+            }
+        }
+    },
+    "coins_found": [
+        {
+            "id": 1027,
+            "name": "Ethereum",
+            "symbol": "ETH"
+        }
+    ],
+    "claims": [
+        {
+            "id": 1,
+            "kind": "price",
+            "label": "price",
+            "start": 14,
+            "end": 20,
+            "raw": "$4,000",
+            "claimed": 4000,
+            "claimed_text": "$4,000",
+            "actual": 1477.054247766691,
+            "actual_text": "$1,477",
+            "verdict": "wrong",
+            "off": 170.81,
+            "off_text": "171% too high",
+            "coin": {
+                "id": 1027,
+                "name": "Ethereum",
+                "symbol": "ETH",
+                "slug": "ethereum",
+                "rank": 2
+            },
+            "matched_by": "name",
+            "shared_ticker": 0,
+            "source": {
+                "endpoint": "/v1/cryptocurrency/listings/latest",
+                "field": "data[id=1027].quote.USD.price",
+                "cmc_timestamp": "2026-12-09T13:49:48.349Z",
+                "last_updated": "2026-12-09T13:49:47.324Z",
+                "cached": false
+            }
+        },
+        {
+            "id": 2,
+            "kind": "rank",
+            "label": "CMC rank",
+            "start": 35,
+            "end": 37,
+            "raw": "#2",
+            "claimed": 2,
+            "claimed_text": "#2",
+            "actual": 2,
+            "actual_text": "#2",
+            "verdict": "correct",
+            "off": 0,
+            "off_text": "exact",
+            "coin": {
+                "id": 1027,
+                "name": "Ethereum",
+                "symbol": "ETH",
+                "slug": "ethereum",
+                "rank": 2
+            },
+            "matched_by": "name",
+            "shared_ticker": 0,
+            "source": {
+                "endpoint": "/v1/cryptocurrency/listings/latest",
+                "field": "data[id=1027].cmc_rank",
+                "cmc_timestamp": "2026-12-09T13:49:48.349Z",
+                "last_updated": "2026-12-09T13:49:47.324Z",
+                "cached": false
+            }
+        }
+    ],
+    "calls": [
+        {
+            "endpoint": "/v1/cryptocurrency/listings/latest",
+            "request": "/v1/cryptocurrency/listings/latest?start=1&limit=1000&convert=USD",
+            "status": 200,
+            "cmc_timestamp": "2026-12-09T13:49:48.349Z",
+            "credit_count": 4,
+            "ms": 418,
+            "cached": false
+        },
+        {
+            "endpoint": "/v1/global-metrics/quotes/latest",
+            "request": "/v1/global-metrics/quotes/latest",
+            "status": 200,
+            "cmc_timestamp": "2026-12-09T13:49:48.225Z",
+            "credit_count": 1,
+            "ms": 144,
+            "cached": false
+        },
+        {
+            "endpoint": "/v3/fear-and-greed/latest",
+            "request": "/v3/fear-and-greed/latest",
+            "status": 200,
+            "cmc_timestamp": "2026-12-09T13:49:48.341Z",
+            "credit_count": 1,
+            "ms": 248,
+            "cached": false
+        }
+    ]
+}
