@@ -4,25 +4,33 @@
 
 Paste any ChatGPT, Gemini, Grok or Claude answer about crypto. Stale finds every price, market cap, rank, supply, % change, BTC dominance and Fear & Greed number in it, checks each one against live CoinMarketCap data, and strikes out the wrong ones in red with the real value next to them.
 
-- **Live:** https://stale-cmc.fly.dev (no login, opens on a real Gemini answer already checked)
+- **Live:** https://stale-cmc.fly.dev (no login, opens on a real Gemini answer already checked; "Watch an agent fix itself" runs DeepSeek + Stale live)
 - **Track:** AI Agents and Automation
 - **Demo video (49 s):** [stale-cmc.fly.dev/demo.mp4](https://stale-cmc.fly.dev/demo.mp4)
 
 ![Stale checking a Gemini answer](docs/screenshot.png)
 
-## The number
+## The numbers
 
-We asked Gemini 4 everyday crypto questions with web search off (9 Dec 2026, answers saved unedited in [`data/presets.json`](data/presets.json)) and ran them through Stale:
+**1. Chatbots without web search.** 12 real answers to the same 4 everyday questions from Gemini, DeepSeek V3 and DeepSeek's reasoner, web search and tools off, asked 9 Dec 2026, saved unedited in [`data/presets.json`](data/presets.json):
 
-| | |
-|---|---|
-| Numbers found | 32 |
-| Wrong against CMC | **23 (72%)** |
-| Median error of a wrong price / market cap / supply | **67%** |
-| When the wrong numbers were last true | BTC, ETH, BNB answers: **5 to 18 Nov 2026** (about 5 weeks old). XRP and SOL price: **7 to 22 Jan 2026** (about 11 months old) |
-| Correct | 9: fixed facts (BTC 21M cap, XRP 100B max supply, USDT ≈ $1), the top-3 ranks plus BNB at #5, and BTC circulating supply |
+| Model (no web) | Gave numbers | Numbers wrong vs CMC | Median error of a wrong number | Wrong numbers last true around |
+|---|---|---|---|---|
+| DeepSeek V3 | 3 of 4 answers | **13 of 15** | 71% | 14 Oct 2026 |
+| Gemini | 4 of 4 answers | **23 of 32** | 65% | 5 Nov 2026 |
+| DeepSeek reasoner | 2 of 4 answers | **3 of 4** | 146% | 15 Jan 2026 |
+| **All** | | **39 of 51 (76%)** | 66% | |
 
-The same model, in the same session, was 5 weeks out of date on Bitcoin and 11 months out of date on XRP, and gave both in the same confident tone. Baseline, to be honest about it: the numbers that rarely change were right. Everything that moves with the market (prices, market caps, most ranks below #3, dominance) was wrong, and the answer never said so beyond "based on my built-in knowledge". Reproduce with `node bench/run.js`; the last run is in [`bench/results.json`](bench/results.json) with the CMC call log.
+What was right: numbers that rarely move (BTC's 21M cap, XRP's 100B max supply, USDT at $1, the top 3 ranks). What was wrong: everything that moves with the market. Gemini's Bitcoin numbers were 5 weeks out of date while its XRP numbers were 11 months out, in the same session, in the same tone. Re-run: `node bench/run.js` (last run with its CMC call log: [`bench/results.json`](bench/results.json)).
+
+**2. The same model with Stale as a tool.** [`bench/agent-loop.js`](bench/agent-loop.js) asks DeepSeek 8 questions twice: once plain, once with `check_crypto_claims` available and one instruction (check your draft, fix what's wrong). Both final answers are then checked by Stale from scratch against CMC.
+
+| DeepSeek V3 | Numbers checked | Wrong |
+|---|---|---|
+| Plain (no tools) | 23 | **21 (91%)** |
+| With Stale (1 tool call per question) | 27 | **0** |
+
+The reasoner model mostly declined to give numbers without data (4 of 8 answers had none); with Stale it answered all 8, 31 numbers, 0 wrong. Raw runs, including every draft and tool result: [`bench/agent-loop-results-chat.json`](bench/agent-loop-results-chat.json), [`bench/agent-loop-results-reasoner.json`](bench/agent-loop-results-reasoner.json). Honest caveat: the "with Stale" score is checked by Stale itself, so it shows the agent really used and applied the tool, not that Stale is infallible; we also compared Stale's CMC values with coinmarketcap.com in a browser on 9 Dec 2026 (BTC price and market cap, total market cap, BTC dominance and Fear & Greed matched).
 
 ## Why an agent, not a single API call
 
@@ -32,9 +40,13 @@ A plain `quotes/latest` call answers "what is SOL's price". It can't read "Solan
 2. **Find claims** with written rules: `$84,000` after "trading around" is a price, `$1.68 trillion` after "market capitalization" is a market cap, "fifth-largest" is rank 5, "19.95 million coins in circulation" is circulating supply, "21 million hard cap" is max supply. All-time highs, forecasts, ETF flows and fees are skipped on purpose.
 3. **Check** each claim against the matching CMC field with a written tolerance (price, market cap and FDV within 5%, supply within 2%, max supply within 0.5%, rank exact, dominance within 1.5 points, % change within 2 to 5 points).
 4. **Date the answer:** for every wrong price or market cap, walk back through the coin's daily CMC history to the latest day the number was within 5%. The median of those dates is when the model's numbers were last true ("These numbers were last true around 5 Nov 2026").
-5. **Show its work:** every mark links to the endpoint, the JSON field (`data[id=5426].quote.USD.price`), and CMC's own timestamp.
+5. **Show its work:** every mark links to the endpoint, the JSON field (`data[id=5426].quote.USD.price`), and CMC's own timestamp; a 12-month chart shows the coin's real curve against the AI's number and the day they last met; an API receipts table lists every CMC call behind the check.
 
-Rules decide, no model guesses. If a number can't be tied to a coin it is left alone, and a missing CMC field is reported as "unverifiable", never as right or wrong.
+Ranges count too ("$130–170", "#6–#7" is right if CMC's value is inside), and hedged history ("has historically ranged 40–60%", "as of early 2025") is skipped, not marked. Rules decide, no model guesses. If a number can't be tied to a coin it is left alone, and a missing CMC field is reported as "unverifiable", never as right or wrong.
+
+### Watch an agent fix itself (live on the page)
+
+`POST /api/agent` ([`lib/agent.js`](lib/agent.js)) runs the loop in front of you: DeepSeek drafts from memory, Stale checks the draft, DeepSeek rewrites using the CMC values, and Stale checks the rewrite again. Caps are in code: 4 runs a minute per visitor, 300 a day, answers cached 15 minutes.
 
 ### For other agents: an MCP tool
 

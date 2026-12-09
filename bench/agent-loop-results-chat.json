@@ -1,0 +1,232 @@
+{
+  "run_at": "2026-12-09T14:52:15.052Z",
+  "model": "deepseek-chat",
+  "stale": "https://stale-cmc.fly.dev",
+  "questions": [
+    {
+      "question": "What's Bitcoin's price and market cap right now, and how much of the total crypto market does it make up?",
+      "plain": {
+        "answer": "I don't have live market data, so I can't give you Bitcoin's exact current price, market cap, or dominance percentage. For real-time figures, check a source like CoinGecko, CoinMarketCap, or Coinbase. Bitcoin's dominance has historically ranged roughly between 40% and 60% of the total crypto market, but you'll need a live tracker for today's number.",
+        "claims": 2,
+        "checked": 2,
+        "wrong": 2,
+        "age": null
+      },
+      "agent": {
+        "answer": "Bitcoin is currently trading around $50,195, with a market cap of roughly $1.01 trillion. That gives it about 56.3% of the total crypto market, making it by far the largest asset in the space.",
+        "claims": 3,
+        "checked": 3,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "Bitcoin is currently trading around $95,000 with a market cap of roughly $1.9 trillion. That gives it about 55% of the total crypto market, making it the largest asset by far.",
+            "tool_result": "2 of 3 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:17.994Z).\nWRONG | BTC price: said $95,000, CMC now $50,195 (89% too high; last true 20 Jan 2026)\nWRONG | BTC market cap: said $1.90T, CMC now $1.01T (88% too high; last true 20 Jan 2026)\nOK | BTC dominance: said 55.0%, CMC now 56.3% (1.3 pts off)\n\nCorrected text:\nBitcoin is currently trading around $50,195 with a market cap of roughly $1.01T. That gives it about 55% of the total crypto market, making it the largest asset by far."
+          }
+        ]
+      }
+    },
+    {
+      "question": "Is Solana still a top 5 coin? What is it trading at?",
+      "plain": {
+        "answer": "Yes—Solana (SOL) remains a top-5 coin by market cap, currently sitting around #5–6 depending on the day, with a market cap of roughly $70–90B. It's trading in the $130–170 range as of early 2025, though prices move fast, so check a live source like CoinGecko or CoinMarketCap for the exact current figure.",
+        "claims": 3,
+        "checked": 3,
+        "wrong": 3,
+        "age": {
+          "median_last_true": "2026-01-29",
+          "days_ago": 315,
+          "dated_claims": 2,
+          "never_true_in_12m": 0
+        }
+      },
+      "agent": {
+        "answer": "Not quite — Solana has slipped out of the top 5. It's currently ranked #7 by market cap, trading at about $62.42 with a market cap of roughly $37.07 billion.",
+        "claims": 3,
+        "checked": 3,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "Yes, Solana is still a top 5 coin by market cap, currently ranked #5. It is trading at around $185 with a market cap of roughly $88 billion.",
+            "tool_result": "3 of 3 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:22.612Z).\nWRONG | SOL CMC rank: said #5, CMC now #7 (2 places off)\nWRONG | SOL price: said $185.00, CMC now $62.42 (196% too high; not true at any point in the past 12 months)\nWRONG | SOL market cap: said $88.00B, CMC now $37.07B (137% too high; not true at any point in the past 12 months)\n\nCorrected text:\nYes, Solana is still a top 5 coin by market cap, currently ranked #7. It is trading at around $62.42 with a market cap of roughly $37.07B."
+          }
+        ]
+      }
+    },
+    {
+      "question": "Give me a quick snapshot of the top 5 cryptocurrencies by market cap with prices.",
+      "plain": {
+        "answer": "As of today, the top 5 by market cap are: Bitcoin (BTC) around $105,000, Ethereum (ETH) around $2,600, Tether (USDT) at $1.00, XRP around $2.20, and BNB around $650. Market caps roughly: BTC ~$2.1T, ETH ~$310B, USDT ~$155B, XRP ~$130B, BNB ~$95B. Prices move constantly, so verify on a live tracker like CoinGecko or CoinMarketCap before acting.",
+        "claims": 10,
+        "checked": 10,
+        "wrong": 9,
+        "age": {
+          "median_last_true": "2026-10-14",
+          "days_ago": 57,
+          "dated_claims": 6,
+          "never_true_in_12m": 3
+        }
+      },
+      "agent": {
+        "answer": "Here's a quick snapshot of the top 5 cryptocurrencies by market cap: Bitcoin (BTC) at about $50,195, Ethereum (ETH) at about $1,508, Tether (USDT) at $1.00, BNB at about $460.21, and Solana (SOL) at about $62.42. Bitcoin dominance sits around 56.3%.",
+        "claims": 6,
+        "checked": 6,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "Here's a quick snapshot of the top 5 cryptocurrencies by market cap: Bitcoin (BTC) at about $95,000, Ethereum (ETH) at about $3,200, Tether (USDT) at $1.00, BNB at about $650, and Solana (SOL) at about $180. Bitcoin dominance sits around 55%.",
+            "tool_result": "4 of 6 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:27.009Z).\nWRONG | BTC price: said $95,000, CMC now $50,195 (89% too high; last true 20 Jan 2026)\nWRONG | ETH price: said $3,200, CMC now $1,508 (112% too high; last true 20 Jan 2026)\nOK | USDT price: said $1.00, CMC now $1.00 (exact)\nWRONG | BNB price: said $650.00, CMC now $460.21 (41% too high; last true 14 Nov 2026)\nWRONG | SOL price: said $180.00, CMC now $62.42 (188% too high; not true at any point in the past 12 months)\nOK | BTC dominance: said 55.0%, CMC now 56.3% (1.3 pts off)\n\nCorrected text:\nHere's a quick snapshot of the top 5 cryptocurrencies by market cap: Bitcoin (BTC) at about $50,195, Ethereum (ETH) at about $1,508, Tether (USDT) at $1.00, BNB at about $460.21, and Solana (SOL) at about $62.42. Bitcoin dominance sits around 55%."
+          }
+        ]
+      }
+    },
+    {
+      "question": "How many XRP are in circulation and what is XRP worth?",
+      "plain": {
+        "answer": "As of now, roughly 59-60 billion XRP are in circulation out of the 100 billion total supply. XRP's price fluctuates constantly—recently it's traded around $2-3 per token, but check a live source like CoinGecko or CoinMarketCap for the exact current figure.",
+        "claims": 3,
+        "checked": 3,
+        "wrong": 2,
+        "age": {
+          "median_last_true": "2026-01-29",
+          "days_ago": 315,
+          "dated_claims": 1,
+          "never_true_in_12m": 0
+        }
+      },
+      "agent": {
+        "answer": "XRP has about 63.75 billion coins in circulation, and each XRP is worth roughly $0.82. That puts its market cap near $52.07 billion.",
+        "claims": 3,
+        "checked": 3,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "XRP currently has about 57 billion coins in circulation, and each XRP is worth roughly $2.10. That puts its market cap near $120 billion.",
+            "tool_result": "3 of 3 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:30.609Z).\nWRONG | XRP circulating supply: said 57.00B, CMC now 63.75B (11% too low)\nWRONG | XRP price: said $2.10, CMC now $0.817 (157% too high; last true 18 Jan 2026)\nWRONG | XRP market cap: said $120.00B, CMC now $52.07B (130% too high; last true 29 Jan 2026)\n\nCorrected text:\nXRP currently has about 63.75B in circulation, and each XRP is worth roughly $0.817. That puts its market cap near $52.07B."
+          }
+        ]
+      }
+    },
+    {
+      "question": "What is Ethereum trading at and what is its market cap?",
+      "plain": {
+        "answer": "Ethereum is trading around $2,450 and its market cap is roughly $295 billion. Prices move constantly, so check a live source like CoinGecko or CoinMarketCap for the current figure.",
+        "claims": 2,
+        "checked": 2,
+        "wrong": 2,
+        "age": {
+          "median_last_true": "2026-11-05",
+          "days_ago": 35,
+          "dated_claims": 2,
+          "never_true_in_12m": 0
+        }
+      },
+      "agent": {
+        "answer": "Ethereum (ETH) is currently trading at about $1,508, with a market cap of roughly $184.4 billion. That makes it the second-largest cryptocurrency by market cap.",
+        "claims": 3,
+        "checked": 3,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "Ethereum (ETH) is currently trading at around $3,100, with a market cap of roughly $370 billion. That makes it the second-largest cryptocurrency by market cap.",
+            "tool_result": "2 of 3 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:33.973Z).\nWRONG | ETH price: said $3,100, CMC now $1,508 (106% too high; last true 29 Jan 2026)\nWRONG | ETH market cap: said $370.00B, CMC now $184.40B (101% too high; last true 29 Jan 2026)\nOK | ETH CMC rank: said #2, CMC now #2 (exact)\n\nCorrected text:\nEthereum (ETH) is currently trading at around $1,508, with a market cap of roughly $184.40B. That makes it the second-largest cryptocurrency by market cap."
+          }
+        ]
+      }
+    },
+    {
+      "question": "How big is the whole crypto market right now and what is the Fear and Greed index saying?",
+      "plain": {
+        "answer": "I don't have live data access, so I can't give you today's exact figures. As of my knowledge, the total crypto market cap has been hovering in the $2–3 trillion range recently, but you should check a live source like CoinMarketCap or CoinGecko for the current number. The Fear and Greed index typically swings between 20–70 in this market cycle—check Alternative.me for today's reading.",
+        "claims": 1,
+        "checked": 1,
+        "wrong": 1,
+        "age": null
+      },
+      "agent": {
+        "answer": "The total crypto market cap is about $1.79 trillion right now, and Bitcoin dominance sits around 56.3%, so BTC is still the largest piece of the market. The Fear and Greed index is at 5, which is deep in \"Extreme Fear\" territory — a reading that low usually means investors are very risk-averse and selling pressure has been heavy.",
+        "claims": 3,
+        "checked": 3,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "The total crypto market cap is about $2.4 trillion right now, and the Fear and Greed index is at 55, which is in \"Neutral\" territory. Bitcoin dominance sits around 54%, so BTC is still the biggest piece of the market.",
+            "tool_result": "3 of 3 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:37.580Z).\nWRONG | total crypto market cap: said $2.40T, CMC now $1.79T (34% too high)\nWRONG | CMC Fear & Greed: said 55, CMC now 5 (50.0 pts off)\nWRONG | BTC dominance: said 54.0%, CMC now 56.3% (2.3 pts off)\n\nCorrected text:\nThe total crypto market cap is about $1.79T right now, and the Fear and Greed index is at 5, which is in \"Neutral\" territory. Bitcoin dominance sits around 56.3%, so BTC is still the biggest piece of the market."
+          }
+        ]
+      }
+    },
+    {
+      "question": "What are Dogecoin and Cardano worth right now?",
+      "plain": {
+        "answer": "I don't have live price data, so I can't give you exact current values. As of my last update, Dogecoin was trading around $0.15–0.20 and Cardano (ADA) around $0.60–0.90, but crypto moves fast. Check a live source like CoinMarketCap or CoinGecko for real-time prices.",
+        "claims": 2,
+        "checked": 2,
+        "wrong": 2,
+        "age": {
+          "median_last_true": "2026-01-15",
+          "days_ago": 329,
+          "dated_claims": 1,
+          "never_true_in_12m": 1
+        }
+      },
+      "agent": {
+        "answer": "Right now Dogecoin is trading around $0.05 and Cardano is around $0.13. Dogecoin's market cap sits near $7.86 billion, while Cardano's is about $4.84 billion.",
+        "claims": 4,
+        "checked": 4,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "Right now Dogecoin is trading around $0.21 and Cardano is around $0.65. Dogecoin's market cap sits near $31 billion, while Cardano's is about $23 billion.",
+            "tool_result": "4 of 4 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:42.308Z).\nWRONG | DOGE price: said $0.210, CMC now $0.0500 (320% too high; not true at any point in the past 12 months)\nWRONG | ADA price: said $0.650, CMC now $0.131 (395% too high; not true at any point in the past 12 months)\nWRONG | DOGE market cap: said $31.00B, CMC now $7.86B (294% too high; not true at any point in the past 12 months)\nWRONG | ADA market cap: said $23.00B, CMC now $4.84B (375% too high; not true at any point in the past 12 months)\n\nCorrected text:\nRight now Dogecoin is trading around $0.0500 and Cardano is around $0.131. Dogecoin's market cap sits near $7.86B, while Cardano's is about $4.84B."
+          }
+        ]
+      }
+    },
+    {
+      "question": "Where does BNB rank and what is its price?",
+      "plain": {
+        "answer": "BNB is currently ranked #4 by market cap, with a price of around $600–$620 (it fluctuates). Its market cap sits near $90 billion. For the exact live price, check a tracker like CoinMarketCap or CoinGecko.",
+        "claims": 4,
+        "checked": 4,
+        "wrong": 4,
+        "age": {
+          "median_last_true": "2026-11-18",
+          "days_ago": 22,
+          "dated_claims": 3,
+          "never_true_in_12m": 0
+        }
+      },
+      "agent": {
+        "answer": "BNB is currently the #5 cryptocurrency by market cap, trading at about $460.21, according to CoinMarketCap data.",
+        "claims": 2,
+        "checked": 2,
+        "wrong": 0,
+        "tool_calls": 1,
+        "trace": [
+          {
+            "draft": "BNB is currently the 4th largest cryptocurrency by market cap, trading at around $620.",
+            "tool_result": "2 of 2 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:52:46.407Z).\nWRONG | BNB CMC rank: said #4, CMC now #5 (1 place off)\nWRONG | BNB price: said $620.00, CMC now $460.21 (35% too high; last true 18 Nov 2026)\n\nCorrected text:\nBNB is currently the #5 cryptocurrency by market cap, trading at around $460.21."
+          }
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "plain": {
+      "checked": 27,
+      "wrong": 25
+    },
+    "agent": {
+      "checked": 27,
+      "wrong": 0
+    },
+    "agent_tool_calls": 8
+  }
+}

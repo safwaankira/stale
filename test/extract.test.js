@@ -83,3 +83,14 @@ test('a stop-listed ticker still ends the previous coin\'s clause', () => {
 test('skip words only look at the claim\'s own clause', () => {
   assert.deepStrictEqual(kinds('Bitcoin peaked at $109,000 before falling to $60,000 today.'), [['price', 'BTC', 60000]]);
 });
+
+test('ranges are one claim; historical ranges are skipped', () => {
+  const r = extractClaims('Solana trades in the $130–170 range with a market cap of roughly $70-90B.', index).claims;
+  assert.deepStrictEqual(r.map(c => [c.kind, c.low, c.high]), [['price', 130, 170], ['market_cap', 70e9, 90e9]]);
+  assert.deepStrictEqual(kinds("Bitcoin's dominance has historically ranged between 40% and 60% of the total crypto market."), []);
+});
+
+test('a range is right when the real value falls inside it', () => {
+  assert.strictEqual(judge('price', 150, 140, 130, 170).verdict, 'correct');
+  assert.strictEqual(judge('price', 150, 62, 130, 170).verdict, 'wrong');
+});

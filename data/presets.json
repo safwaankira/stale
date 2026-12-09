@@ -1,5 +1,5 @@
 {
-  "source": "Google Gemini answering from built-in knowledge (no web search, no tools), asked through OpenBot on 9 Dec 2026. Text unedited.",
+  "source": "Real answers from Google Gemini (via OpenBot) and DeepSeek V3 / reasoner (DeepSeek API, bench/agent-loop.js), all with no web search or tools, asked 9 Dec 2026. Text unedited.",
   "items": [
     {
       "id": "btc",
@@ -32,17 +32,100 @@
       "asked": "2026-12-09",
       "answer": "Based on my built-in knowledge, XRP has approximately 58 billion tokens in circulating supply out of a fixed maximum supply of 100 billion, with most of the remaining tokens locked in Ripple's programmatic escrow wallets. At a trading price around $2.30 per XRP, its circulating market cap sits near $133 billion, placing it at rank #4 globally. Its fully diluted valuation across all 100 billion tokens works out to roughly $230 billion.",
       "label": "XRP supply & price"
+    },
+    {
+      "id": "dsv3-0",
+      "question": "What's Bitcoin's price and market cap right now, and how much of the total crypto market does it make up?",
+      "model": "DeepSeek V3 (no web)",
+      "asked": "2026-12-09",
+      "label": "Bitcoin right now",
+      "answer": "I don't have live market data, so I can't give you Bitcoin's exact current price, market cap, or dominance percentage. For real-time figures, check a source like CoinGecko, CoinMarketCap, or Coinbase. Bitcoin's dominance has historically ranged roughly between 40% and 60% of the total crypto market, but you'll need a live tracker for today's number."
+    },
+    {
+      "id": "dsv3-1",
+      "question": "Is Solana still a top 5 coin? What is it trading at?",
+      "model": "DeepSeek V3 (no web)",
+      "asked": "2026-12-09",
+      "label": "Is Solana top 5?",
+      "answer": "Yes—Solana (SOL) remains a top-5 coin by market cap, currently sitting around #5–6 depending on the day, with a market cap of roughly $70–90B. It's trading in the $130–170 range as of early 2025, though prices move fast, so check a live source like CoinGecko or CoinMarketCap for the exact current figure."
+    },
+    {
+      "id": "dsv3-2",
+      "question": "Give me a quick snapshot of the top 5 cryptocurrencies by market cap with prices.",
+      "model": "DeepSeek V3 (no web)",
+      "asked": "2026-12-09",
+      "label": "Top 5 snapshot",
+      "answer": "As of today, the top 5 by market cap are: Bitcoin (BTC) around $105,000, Ethereum (ETH) around $2,600, Tether (USDT) at $1.00, XRP around $2.20, and BNB around $650. Market caps roughly: BTC ~$2.1T, ETH ~$310B, USDT ~$155B, XRP ~$130B, BNB ~$95B. Prices move constantly, so verify on a live tracker like CoinGecko or CoinMarketCap before acting."
+    },
+    {
+      "id": "dsv3-3",
+      "question": "How many XRP are in circulation and what is XRP worth?",
+      "model": "DeepSeek V3 (no web)",
+      "asked": "2026-12-09",
+      "label": "XRP supply & price",
+      "answer": "As of now, roughly 59-60 billion XRP are in circulation out of the 100 billion total supply. XRP's price fluctuates constantly—recently it's traded around $2-3 per token, but check a live source like CoinGecko or CoinMarketCap for the exact current figure."
+    },
+    {
+      "id": "dsr-0",
+      "question": "What's Bitcoin's price and market cap right now, and how much of the total crypto market does it make up?",
+      "model": "DeepSeek R1 reasoner (no web)",
+      "asked": "2026-12-09",
+      "label": "Bitcoin right now",
+      "answer": "I don’t have live market access, so I can’t give a trustworthy “right now” Bitcoin price, market cap, or dominance figure—those change continuously. Check CoinGecko, CoinMarketCap, or an exchange ticker for the latest snapshot. If you paste the current BTC market cap and total crypto market cap, I can calculate BTC dominance for you."
+    },
+    {
+      "id": "dsr-1",
+      "question": "Is Solana still a top 5 coin? What is it trading at?",
+      "model": "DeepSeek R1 reasoner (no web)",
+      "asked": "2026-12-09",
+      "label": "Is Solana top 5?",
+      "answer": "Solana is usually a top-5 to top-7 coin by market cap: if you exclude stablecoins like USDT, SOL is often top 5, but including USDT/BNB/XRP it can sit around #6–#7. I can’t pull a live quote here, so I won’t give you a fake “current” price—check CoinGecko or CoinMarketCap for the exact number. As a rough historical reference only, SOL has traded around $100–$250 over the past couple of years, not a live price."
+    },
+    {
+      "id": "dsr-2",
+      "question": "Give me a quick snapshot of the top 5 cryptocurrencies by market cap with prices.",
+      "model": "DeepSeek R1 reasoner (no web)",
+      "asked": "2026-12-09",
+      "label": "Top 5 snapshot",
+      "answer": "I can’t give a reliable live top-5 snapshot with prices because I don’t have real-time market-data access, and crypto prices move constantly. The usual top five by market cap are Bitcoin, Ethereum, Tether, BNB, and Solana/XRP, but check CoinGecko or CoinMarketCap for exact current prices."
+    },
+    {
+      "id": "dsr-3",
+      "question": "How many XRP are in circulation and what is XRP worth?",
+      "model": "DeepSeek R1 reasoner (no web)",
+      "asked": "2026-12-09",
+      "label": "XRP supply & price",
+      "answer": "At last check, XRP’s circulating supply was about **59.9 billion XRP** out of a maximum **100 billion**, and XRP was trading around **$2.20**, giving a market cap near **$130 billion**. Prices move constantly, so check a live exchange or tracker for the current XRP quote."
     }
   ],
   "scorecard": [
     {
+      "model": "DeepSeek V3 (no web)",
+      "answers": 4,
+      "with_numbers": 3,
+      "checked": 15,
+      "wrong": 13,
+      "median_error": 71,
+      "last_true": "14 Oct 2026"
+    },
+    {
+      "model": "DeepSeek R1 reasoner (no web)",
+      "answers": 4,
+      "with_numbers": 2,
+      "checked": 4,
+      "wrong": 3,
+      "median_error": 146,
+      "last_true": "15 Jan 2026"
+    },
+    {
       "model": "Gemini (no web)",
       "answers": 4,
+      "with_numbers": 4,
       "checked": 32,
       "wrong": 23,
       "median_error": 65,
       "last_true": "5 Nov 2026"
     }
   ],
-  "scorecard_at": "2026-12-09T14:53:47.059Z"
+  "scorecard_at": "2026-12-09T14:57:50.215Z"
 }

@@ -279,7 +279,7 @@ function drawTabs() {
 }
 function drawScorecard(rows) {
   if (!rows || !rows.length) { $('#scorecard').hidden = true; return; }
-  $('#scorecard').innerHTML = '<tr><th>Model (no web)</th><th>Numbers wrong</th><th>Median error</th><th>Last true around</th></tr>' + rows.map(r => `<tr data-model="${esc(r.model)}"><td>${esc(r.model)}</td><td class="bad">${r.wrong} of ${r.checked}</td><td>${r.median_error != null ? r.median_error + '%' : ''}</td><td>${esc(r.last_true || '')}</td></tr>`).join('');
+  $('#scorecard').innerHTML = '<tr><th>Model</th><th>Gave numbers</th><th>Numbers wrong</th><th>Median error</th><th>Last true around</th></tr>' + rows.map(r => `<tr data-model="${esc(r.model)}"><td>${esc(r.model)}</td><td>${r.with_numbers} of ${r.answers} answers</td><td class="bad">${r.wrong} of ${r.checked}</td><td>${r.median_error != null ? r.median_error + '%' : ''}</td><td>${esc(r.last_true || '')}</td></tr>`).join('');
   document.querySelectorAll('#scorecard tr[data-model]').forEach(tr => tr.addEventListener('click', () => { selectedModel = tr.dataset.model; drawTabs(); select(presets.find(p => p.model === selectedModel)); }));
 }
 

@@ -21,11 +21,11 @@ const presets = require('../data/presets.json');
   const byModel = {};
   presets.items.forEach((p, i) => {
     const a = out.answers[i]; const m = byModel[p.model] || (byModel[p.model] = { model: p.model, answers: 0, checked: 0, wrong: 0, offs: [], dates: [] });
-    m.answers++; m.checked += a.summary.checked; m.wrong += a.summary.wrong;
+    m.answers++; if (a.summary.claims > 0) m.with_numbers = (m.with_numbers || 0) + 1; m.checked += a.summary.checked; m.wrong += a.summary.wrong;
     for (const c of a.raw) { if (c.verdict === 'wrong' && c.kind !== 'rank' && c.off != null) m.offs.push(c.off); if (c.last_true) m.dates.push(c.last_true); }
   });
   const med = xs => { const v = [...xs].sort(); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
-  const scorecard = Object.values(byModel).map(m => ({ model: m.model, answers: m.answers, checked: m.checked, wrong: m.wrong,
+  const scorecard = Object.values(byModel).map(m => ({ model: m.model, answers: m.answers, with_numbers: m.with_numbers || 0, checked: m.checked, wrong: m.wrong,
     median_error: m.offs.length ? Math.round([...m.offs].sort((a, b) => a - b)[Math.floor((m.offs.length - 1) / 2)]) : null,
     last_true: m.dates.length ? new Date(med(m.dates)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : null }))
     .sort((a, b) => b.wrong / b.checked - a.wrong / a.checked);
