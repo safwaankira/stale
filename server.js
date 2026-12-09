@@ -57,9 +57,9 @@ async function mcp(msg) {
     if (!params || params.name !== MCP_TOOL.name) return { jsonrpc: '2.0', id, error: { code: -32602, message: 'Unknown tool' } };
     try {
       const r = await check(params.arguments && params.arguments.text);
-      const lines = r.claims.map(c => `${c.verdict === 'wrong' ? 'WRONG' : c.verdict === 'correct' ? 'OK' : 'UNVERIFIABLE'} | ${c.coin ? c.coin.symbol + ' ' : ''}${c.label}: said ${c.claimed_text}, CMC now ${c.actual_text} (${c.off_text})`);
+      const lines = r.claims.map(c => `${c.verdict === 'wrong' ? 'WRONG' : c.verdict === 'correct' ? 'OK' : 'UNVERIFIABLE'} | ${c.coin ? c.coin.symbol + ' ' : ''}${c.label}: said ${c.claimed_text}, CMC now ${c.actual_text} (${c.off_text}${c.last_true_text ? '; ' + c.last_true_text : ''})`);
       const head = `${r.summary.wrong} of ${r.summary.checked} checkable claims are wrong (CoinMarketCap, ${r.checked_at}).`;
-      return ok({ content: [{ type: 'text', text: [head, ...lines].join('\n') }], structuredContent: r });
+      return ok({ content: [{ type: 'text', text: [head, ...lines, '', 'Corrected text:', r.corrected_text].join('\n') }], structuredContent: r });
     } catch (e) {
       return ok({ content: [{ type: 'text', text: `Error: ${e.message}` }], isError: true });
     }

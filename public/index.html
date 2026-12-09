@@ -84,7 +84,8 @@
   @media (max-width: 860px) { section.more { grid-template-columns: 1fr; } }
   section.more h3 { font-size: 20px; margin: 0 0 6px; }
   section.more p { margin: 0; font-size: 16px; color: #3a362f; line-height: 1.5; }
-  pre.code { font-family: var(--mono); font-size: 12px; background: var(--ink); color: #f6f1e7; padding: 12px 14px; overflow-x: auto; border-radius: 3px; margin: 10px 0 0; }
+  pre.code { font-family: var(--mono); font-size: 12px; background: var(--ink); color: #f6f1e7; padding: 12px 14px; overflow-x: auto; border-radius: 3px; margin: 10px 0 0; white-space: pre-wrap; }
+  #mcp-out { max-height: 340px; overflow-y: auto; }
   footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (prefers-reduced-motion: no-preference) {
@@ -137,12 +138,14 @@
     </div>
     <div>
       <h3>Tickers people share</h3>
-      <p>"SUI", "LUNA" or "AI" can mean several coins. Stale matches names and tickers against CMC's ID map, picks the highest-ranked active coin and tells you when a ticker is shared.</p>
+      <p>"LUNA" or "AI" can mean several coins. Stale matches names and tickers against CMC's ID map, picks the highest-ranked active coin and tells you when a ticker is shared.</p>
     </div>
     <div>
       <h3>For agents: check before you answer</h3>
       <p>Stale is also an MCP server. An agent sends its draft, gets back every wrong number with the CMC value, and fixes it before the user sees it.</p>
       <pre class="code" id="mcp">claude mcp add --transport http stale https://YOUR-HOST/mcp</pre>
+      <button class="tab" id="try-mcp" style="margin-top:10px">Run the MCP tool on the answer above</button>
+      <pre class="code" id="mcp-out" hidden></pre>
     </div>
   </section>
 
@@ -155,7 +158,7 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let presets = [], current = null;
+let presets = [], current = null, lastText = '';
 $('#mcp').textContent = `claude mcp add --transport http stale ${location.origin}/mcp`;
 
 function render(text, r, meta) {
@@ -186,12 +189,12 @@ function render(text, r, meta) {
     return `<li class="${c.verdict}" data-id="${c.id}"><span class="mark">${mark}</span><span class="what">${esc(who)} ${esc(c.label)}: said <b>${esc(c.claimed_text)}</b>, CMC <b>${esc(c.actual_text)}</b><small>matched by ${esc(c.matched_by)}${esc(shared)}</small>${c.last_true_text ? `<span class="lt">${esc(c.last_true_text)}</span>` : ''}</span><span class="off">${esc(c.off_text)}</span><span class="proof">${esc(proof)}</span></li>`;
   }).join('') || '<li><span></span><span class="what">No checkable numbers found.</span></li>';
   const age = $('#age'), a = s.answer_age;
-  if (a) { age.hidden = false; const d = new Date(a.median_last_true).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); age.innerHTML = `These numbers were last true around ${esc(d)}<small>${a.days_ago} days ago · median of ${a.dated_claims} wrong prices/market caps traced back through CMC daily history</small>`; }
+  if (a) { age.hidden = false; const d = new Date(a.median_last_true).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); age.innerHTML = `These numbers were last true around ${esc(d)}<small>${a.days_ago} days ago · median of ${a.dated_claims} wrong price${a.dated_claims === 1 ? '' : 's'} and market caps traced back through CMC daily history</small>`; }
   else age.hidden = true;
   $('#calls').textContent = r.calls.map(c => `${c.endpoint} (${c.cached ? 'cached' : c.ms + ' ms'})`).join(' · ');
 
   const worst = s.worst;
-  if (meta && worst && worst.coin) { $('#h-old').textContent = worst.claimed_text.replace(/^\$/, '$'); $('#h-new').textContent = worst.actual_text; document.querySelector('h1').firstChild.textContent = `Your AI says ${worst.coin.name}'s ${worst.label} is `; }
+  if (worst) { $('#h-old').textContent = worst.claimed_text; $('#h-new').textContent = worst.actual_text; document.querySelector('h1').firstChild.textContent = `${meta ? 'Your AI says' : 'Your text says'} ${worst.coin ? worst.coin.name + "'s " : 'the '}${worst.label} is `; }
 }
 
 function focusClaim(id) {
@@ -201,13 +204,17 @@ function focusClaim(id) {
 document.addEventListener('click', e => { const el = e.target.closest('[data-id]'); if (el) focusClaim(el.dataset.id); });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.claim')) focusClaim(e.target.dataset.id); });
 
+let reqSeq = 0;
 async function run(text, meta) {
+  const my = ++reqSeq;
   $('#err').textContent = '';
   $('#go').disabled = true;
   try {
     const res = await fetch('/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
     const r = await res.json();
     if (!res.ok) throw new Error(r.error || 'Check failed');
+    if (my !== reqSeq) return;
+    lastText = text;
     render(text, r, meta);
     if (!meta) $('#sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) { $('#err').textContent = e.message; if (meta) $('#answer').textContent = e.message; }
@@ -221,6 +228,14 @@ function select(p) {
   run(p.answer, p);
 }
 
+$('#try-mcp').addEventListener('click', async () => {
+  const out = $('#mcp-out'); out.hidden = false; out.textContent = 'POST /mcp tools/call check_crypto_claims …';
+  const req = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'check_crypto_claims', arguments: { text: lastText } } };
+  try {
+    const r = await (await fetch('/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) })).json();
+    out.textContent = '→ ' + JSON.stringify({ method: req.method, params: { name: req.params.name, arguments: { text: lastText.slice(0, 60) + '…' } } }) + '\n\n← ' + (r.result ? r.result.content[0].text : JSON.stringify(r.error));
+  } catch (e) { out.textContent = e.message; }
+});
 $('#go').addEventListener('click', () => { const t = $('#input').value.trim(); if (t) { document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false')); run(t, null); } });
 
 fetch('/api/presets').then(r => r.json()).then(d => {

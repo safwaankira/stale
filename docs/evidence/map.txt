@@ -1,0 +1,80 @@
+$ curl -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v1/cryptocurrency/map?listing_status=active"   (trimmed: SOL and LUNA entries + count)
+{
+  "status": {
+    "timestamp": "2026-12-09T14:12:00.153Z",
+    "error_code": 0,
+    "error_message": null,
+    "elapsed": 20,
+    "credit_count": 0,
+    "notice": null
+  },
+  "active_coins": 7755,
+  "symbol_LUNA": [
+    {
+      "id": 20314,
+      "name": "Terra",
+      "symbol": "LUNA",
+      "slug": "terra-luna-v2",
+      "rank": 565,
+      "is_active": 1,
+      "first_historical_data": "2022-05-28T09:00:00.000Z",
+      "last_historical_data": "2026-12-09T14:05:00.000Z",
+      "platform": null
+    },
+    {
+      "id": 33543,
+      "name": "Luna by Virtuals",
+      "symbol": "LUNA",
+      "slug": "luna-by-virtuals",
+      "rank": 1544,
+      "is_active": 1,
+      "first_historical_data": "2024-10-16T14:00:00.000Z",
+      "last_historical_data": "2026-12-09T14:05:00.000Z",
+      "platform": {
+        "id": 199,
+        "name": "Base",
+        "symbol": "-",
+        "slug": "base",
+        "token_address": "0x55cD6469F597452B5A7536e2CD98fDE4c1247ee4"
+      }
+    }
+  ],
+  "symbol_AI": [
+    {
+      "id": 27344,
+      "name": "AIDOGE",
+      "symbol": "AI",
+      "rank": 6117
+    },
+    {
+      "id": 28846,
+      "name": "Sleepless AI",
+      "symbol": "AI",
+      "rank": 982
+    },
+    {
+      "id": 28847,
+      "name": "AI",
+      "symbol": "AI",
+      "rank": 6200
+    },
+    {
+      "id": 28916,
+      "name": "Any Inu",
+      "symbol": "AI",
+      "rank": 2502
+    },
+    {
+      "id": 39883,
+      "name": "Gensyn",
+      "symbol": "AI",
+      "rank": 671
+    },
+    {
+      "id": 40925,
+      "name": "Artificial Inu",
+      "symbol": "AI",
+      "rank": 562
+    }
+  ]
+}

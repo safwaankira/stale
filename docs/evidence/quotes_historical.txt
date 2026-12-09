@@ -1,0 +1,33 @@
+$ curl -H "X-CMC_PRO_API_KEY: $CMC_API_KEY" "https://pro-api.coinmarketcap.com/v2/cryptocurrency/quotes/historical?id=1&time_start=2025-12-10&interval=daily&count=400&convert=USD"   (trimmed: first, 5 Nov 2026 and last day)
+{
+  "status": {
+    "timestamp": "2026-12-09T14:12:00.613Z",
+    "error_code": 0,
+    "error_message": null,
+    "elapsed": 46,
+    "credit_count": 4,
+    "notice": null
+  },
+  "data": {
+    "id": 1,
+    "name": "Bitcoin",
+    "days": 364,
+    "quotes": [
+      {
+        "timestamp": "2025-12-11T00:00:00.000Z",
+        "price": 92034.44515206228,
+        "market_cap": 1837043970875.4434
+      },
+      {
+        "timestamp": "2026-11-05T00:00:00.000Z",
+        "price": 80428.30615693111,
+        "market_cap": 1617040451616.8472
+      },
+      {
+        "timestamp": "2026-12-09T00:00:00.000Z",
+        "price": 47294.38462626649,
+        "market_cap": 951559471601.6348
+      }
+    ]
+  }
+}

@@ -5,7 +5,7 @@ const { extractClaims, buildIndex } = require('../lib/extract');
 const { judge } = require('../lib/verify');
 
 const coin = (id, name, symbol, rank) => ({ id, name, symbol, slug: name.toLowerCase(), cmc_rank: rank, quote: { USD: {} } });
-const coins = [coin(1, 'Bitcoin', 'BTC', 1), coin(1027, 'Ethereum', 'ETH', 2), coin(825, 'Tether USDt', 'USDT', 3), coin(52, 'XRP', 'XRP', 4), coin(5426, 'Solana', 'SOL', 7), coin(9999, 'Cap', 'CAP', 250), coin(74, 'Dogecoin', 'DOGE', 9)];
+const coins = [coin(1, 'Bitcoin', 'BTC', 1), coin(1027, 'Ethereum', 'ETH', 2), coin(825, 'Tether USDt', 'USDT', 3), coin(52, 'XRP', 'XRP', 4), coin(5426, 'Solana', 'SOL', 12), coin(9999, 'Cap', 'CAP', 250), coin(74, 'Dogecoin', 'DOGE', 9)];
 const index = buildIndex(coins, [{ symbol: 'SOL' }, { symbol: 'SOL' }, { symbol: 'BTC' }]);
 const kinds = (t) => extractClaims(t, index).claims.map(c => [c.kind, c.mention ? c.mention.coin.symbol : null, c.value]);
 
@@ -62,4 +62,16 @@ test('verdict rules', () => {
 
 test('cents and lowercase k', () => {
   assert.deepStrictEqual(kinds('Dogecoin trades around 15 cents. Bitcoin is at $95k.'), [['price', 'DOGE', 0.15], ['price', 'BTC', 95000]]);
+});
+
+test('"#2 Ethereum" binds the rank to the coin after it', () => {
+  assert.deepStrictEqual(kinds('Led by #1 Bitcoin and #2 Ethereum, then #4 XRP.'), [['rank', 'BTC', 1], ['rank', 'ETH', 2], ['rank', 'XRP', 4]]);
+});
+
+test('an unknown uppercase subject stops a price falling back to the last coin', () => {
+  assert.deepStrictEqual(kinds('SOL is $60, FOO is $0.50.'), [['price', 'SOL', 60]]);
+});
+
+test('peaked / expected-to-hit are skipped', () => {
+  assert.deepStrictEqual(kinds('Bitcoin peaked at $109,000. Analysts expect Ethereum to hit $8,000 next year.'), []);
 });

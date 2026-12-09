@@ -16,13 +16,13 @@ We asked Gemini 4 everyday crypto questions with web search off (9 Dec 2026, ans
 
 | | |
 |---|---|
-| Numbers found | 29 |
-| Wrong against CMC | **22 (76%)** |
-| Median error of a wrong price / market cap / supply | **68%** |
+| Numbers found | 32 |
+| Wrong against CMC | **23 (72%)** |
+| Median error of a wrong price / market cap / supply | **69%** |
 | When the wrong numbers were last true | BTC, ETH, BNB answers: **5 to 18 Nov 2026** (about 5 weeks old). XRP and SOL price: **7 to 22 Jan 2026** (about 11 months old) |
-| Correct | 7: fixed facts (BTC 21M cap, XRP 100B max supply, BTC rank #1, USDT rank #3, USDT ≈ $1) and BTC circulating supply |
+| Correct | 9: fixed facts (BTC 21M cap, XRP 100B max supply, USDT ≈ $1), the top-3 ranks plus BNB at #5, and BTC circulating supply |
 
-The same model, in the same session, was 5 weeks out of date on Bitcoin and 11 months out of date on XRP, and gave both in the same confident tone. Baseline, to be honest about it: the numbers that never change were right. Everything that moves with the market (prices, market caps, ranks below #3, dominance) was wrong, and the answer never said so beyond "based on my built-in knowledge". Reproduce with `node bench/run.js`; the last run is in [`bench/results.json`](bench/results.json) with the CMC call log.
+The same model, in the same session, was 5 weeks out of date on Bitcoin and 11 months out of date on XRP, and gave both in the same confident tone. Baseline, to be honest about it: the numbers that rarely change were right. Everything that moves with the market (prices, market caps, most ranks below #3, dominance) was wrong, and the answer never said so beyond "based on my built-in knowledge". Reproduce with `node bench/run.js`; the last run is in [`bench/results.json`](bench/results.json) with the CMC call log.
 
 ## Why an agent, not a single API call
 
@@ -47,8 +47,11 @@ claude mcp add --transport http stale https://stale-cmc.fly.dev/mcp
 ```text
 > tools/call check_crypto_claims {"text":"ETH trades at $4,000 and is ranked #2."}
 1 of 2 checkable claims are wrong (CoinMarketCap, 2026-12-09T13:36:25Z).
-WRONG | ETH price: said $4,000, CMC now $1,477 (171% too high)
+WRONG | ETH price: said $4,000, CMC now $1,477 (171% too high; not true at any point in the past 12 months)
 OK | ETH CMC rank: said #2, CMC now #2 (exact)
+
+Corrected text:
+ETH trades at $1,477 and is ranked #2.
 ```
 
 ## CMC API endpoints used
@@ -61,7 +64,7 @@ OK | ETH CMC rank: said #2, CMC now #2 (exact)
 | `GET /v3/fear-and-greed/latest` | CMC Fear & Greed value | [`lib/verify.js`](lib/verify.js) |
 | `GET /v2/cryptocurrency/quotes/historical?interval=daily` | 12 months of daily price and market cap per coin, to find the last day a wrong number was true | [`lib/cmc.js`](lib/cmc.js), [`lib/verify.js`](lib/verify.js) |
 
-**Evidence of real calls** (request and response, key redacted): [`docs/evidence/`](docs/evidence/). Every Stale response also returns its own `calls` log (endpoint, HTTP status, CMC timestamp, credits, latency); see [`docs/evidence/stale_api_check.txt`](docs/evidence/stale_api_check.txt).
+**Evidence of real calls** (request and response, key redacted): [`docs/evidence/`](docs/evidence/): listings, map, global metrics, Fear & Greed, historical quotes, and Stale's own API and MCP responses. Every Stale response also returns its own `calls` log (endpoint, HTTP status, CMC timestamp, credits, latency); see [`docs/evidence/stale_api_check.txt`](docs/evidence/stale_api_check.txt).
 
 ## What the API made possible, and where it got in the way
 
@@ -72,7 +75,7 @@ OK | ETH CMC rank: said #2, CMC now #2 (exact)
 - `/v3/cryptocurrency/quotes/historical` rejects older start dates with a 400, while `/v2/.../quotes/historical` with `interval=daily&count=400` returns the full year in one 4-credit call; the docs don't make the difference obvious.
 - `cmc_rank` isn't in historical quotes, so ranks can't be dated, only checked against now.
 - Tickers are not unique (the map has several active `SOL`, `LUNA`, `AI` entries), so the map has to be pulled and ranked client-side.
-- 50 calls a minute on Basic means caching is mandatory for a public page.
+- 50 calls a minute and 15,000 credits a month on the key we used mean caching is mandatory for a public page: listings are cached 10 minutes, coin history 6 hours.
 
 ## Closest entry, and how Stale differs
 
@@ -91,7 +94,7 @@ Node 18+, no dependencies. Deployed on Fly.io (`fly.toml`, `Dockerfile`); the ke
 
 ### API
 
-`POST /api/check` with `{"text": "..."}` returns `summary` (claims, checked, wrong, worst), `claims[]` (kind, coin, said, CMC value, verdict, how far off, character offsets, source endpoint and field) and `calls[]`.
+`POST /api/check` with `{"text": "..."}` returns `corrected_text` (the answer with every wrong number replaced), `summary` (claims, checked, wrong, worst), `claims[]` (kind, coin, said, CMC value, verdict, how far off, character offsets, source endpoint and field) and `calls[]`.
 
 ## Limits
 

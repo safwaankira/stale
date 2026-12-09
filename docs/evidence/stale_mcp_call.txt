@@ -1,0 +1,13 @@
+$ curl -X POST https://stale-cmc.fly.dev/mcp -H "content-type: application/json" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"check_crypto_claims","arguments":{"text":"ETH trades at $4,000 and is ranked #2."}}}'   (structuredContent omitted)
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "1 of 2 checkable claims are wrong (CoinMarketCap, 2026-12-09T14:12:01.633Z).\nWRONG | ETH price: said $4,000, CMC now $1,476 (171% too high; not true at any point in the past 12 months)\nOK | ETH CMC rank: said #2, CMC now #2 (exact)\n\nCorrected text:\nETH trades at $1,476 and is ranked #2."
+      }
+    ]
+  }
+}

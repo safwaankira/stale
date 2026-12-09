@@ -1,12 +1,14 @@
 $ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application/json" -d '{"text":"ETH trades at $4,000 and is ranked #2."}'
 {
-    "checked_at": "2026-12-09T13:49:48.943Z",
+    "checked_at": "2026-12-09T14:12:01.663Z",
+    "corrected_text": "ETH trades at $1,476 and is ranked #2.",
     "summary": {
         "claims": 2,
         "checked": 2,
         "correct": 1,
         "wrong": 1,
         "unverifiable": 0,
+        "answer_age": null,
         "worst": {
             "id": 1,
             "kind": "price",
@@ -16,10 +18,10 @@ $ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application
             "raw": "$4,000",
             "claimed": 4000,
             "claimed_text": "$4,000",
-            "actual": 1477.054247766691,
-            "actual_text": "$1,477",
+            "actual": 1475.6170147411185,
+            "actual_text": "$1,476",
             "verdict": "wrong",
-            "off": 170.81,
+            "off": 171.07,
             "off_text": "171% too high",
             "coin": {
                 "id": 1027,
@@ -33,10 +35,13 @@ $ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application
             "source": {
                 "endpoint": "/v1/cryptocurrency/listings/latest",
                 "field": "data[id=1027].quote.USD.price",
-                "cmc_timestamp": "2026-12-09T13:49:48.349Z",
-                "last_updated": "2026-12-09T13:49:47.324Z",
-                "cached": false
-            }
+                "cmc_timestamp": "2026-12-09T14:12:00.962Z",
+                "last_updated": "2026-12-09T14:11:57.100Z",
+                "cached": true
+            },
+            "last_true": null,
+            "last_true_text": "not true at any point in the past 12 months",
+            "last_true_source": "/v2/cryptocurrency/quotes/historical"
         }
     },
     "coins_found": [
@@ -56,10 +61,10 @@ $ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application
             "raw": "$4,000",
             "claimed": 4000,
             "claimed_text": "$4,000",
-            "actual": 1477.054247766691,
-            "actual_text": "$1,477",
+            "actual": 1475.6170147411185,
+            "actual_text": "$1,476",
             "verdict": "wrong",
-            "off": 170.81,
+            "off": 171.07,
             "off_text": "171% too high",
             "coin": {
                 "id": 1027,
@@ -73,10 +78,13 @@ $ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application
             "source": {
                 "endpoint": "/v1/cryptocurrency/listings/latest",
                 "field": "data[id=1027].quote.USD.price",
-                "cmc_timestamp": "2026-12-09T13:49:48.349Z",
-                "last_updated": "2026-12-09T13:49:47.324Z",
-                "cached": false
-            }
+                "cmc_timestamp": "2026-12-09T14:12:00.962Z",
+                "last_updated": "2026-12-09T14:11:57.100Z",
+                "cached": true
+            },
+            "last_true": null,
+            "last_true_text": "not true at any point in the past 12 months",
+            "last_true_source": "/v2/cryptocurrency/quotes/historical"
         },
         {
             "id": 2,
@@ -104,9 +112,9 @@ $ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application
             "source": {
                 "endpoint": "/v1/cryptocurrency/listings/latest",
                 "field": "data[id=1027].cmc_rank",
-                "cmc_timestamp": "2026-12-09T13:49:48.349Z",
-                "last_updated": "2026-12-09T13:49:47.324Z",
-                "cached": false
+                "cmc_timestamp": "2026-12-09T14:12:00.962Z",
+                "last_updated": "2026-12-09T14:11:57.100Z",
+                "cached": true
             }
         }
     ],
@@ -115,28 +123,37 @@ $ curl -X POST https://stale-cmc.fly.dev/api/check -H "content-type: application
             "endpoint": "/v1/cryptocurrency/listings/latest",
             "request": "/v1/cryptocurrency/listings/latest?start=1&limit=1000&convert=USD",
             "status": 200,
-            "cmc_timestamp": "2026-12-09T13:49:48.349Z",
+            "cmc_timestamp": "2026-12-09T14:12:00.962Z",
             "credit_count": 4,
-            "ms": 418,
-            "cached": false
+            "ms": 377,
+            "cached": true
         },
         {
             "endpoint": "/v1/global-metrics/quotes/latest",
             "request": "/v1/global-metrics/quotes/latest",
             "status": 200,
-            "cmc_timestamp": "2026-12-09T13:49:48.225Z",
+            "cmc_timestamp": "2026-12-09T14:12:00.900Z",
             "credit_count": 1,
-            "ms": 144,
-            "cached": false
+            "ms": 200,
+            "cached": true
         },
         {
             "endpoint": "/v3/fear-and-greed/latest",
             "request": "/v3/fear-and-greed/latest",
             "status": 200,
-            "cmc_timestamp": "2026-12-09T13:49:48.341Z",
+            "cmc_timestamp": "2026-12-09T14:12:00.897Z",
             "credit_count": 1,
-            "ms": 248,
-            "cached": false
+            "ms": 189,
+            "cached": true
+        },
+        {
+            "endpoint": "/v2/cryptocurrency/quotes/historical",
+            "request": "/v2/cryptocurrency/quotes/historical?id=1027&time_start=2025-12-10&interval=daily&count=400&convert=USD",
+            "status": 200,
+            "cmc_timestamp": "2026-12-09T14:12:01.596Z",
+            "credit_count": 4,
+            "ms": 125,
+            "cached": true
         }
     ]
 }
