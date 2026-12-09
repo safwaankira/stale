@@ -223,7 +223,7 @@ async function run(text, meta) {
 
 function select(p) {
   current = p;
-  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.id === p.id));
+  document.querySelectorAll('#tabs .tab').forEach(t => t.setAttribute('aria-selected', t.dataset.id === p.id));
   $('#answer').textContent = p.answer;
   run(p.answer, p);
 }
@@ -236,12 +236,12 @@ $('#try-mcp').addEventListener('click', async () => {
     out.textContent = '→ ' + JSON.stringify({ method: req.method, params: { name: req.params.name, arguments: { text: lastText.slice(0, 60) + '…' } } }) + '\n\n← ' + (r.result ? r.result.content[0].text : JSON.stringify(r.error));
   } catch (e) { out.textContent = e.message; }
 });
-$('#go').addEventListener('click', () => { const t = $('#input').value.trim(); if (t) { document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', 'false')); run(t, null); } });
+$('#go').addEventListener('click', () => { const t = $('#input').value.trim(); if (t) { document.querySelectorAll('#tabs .tab').forEach(t => t.setAttribute('aria-selected', 'false')); run(t, null); } });
 
 fetch('/api/presets').then(r => r.json()).then(d => {
   presets = d.items;
   $('#tabs').innerHTML = presets.map(p => `<button class="tab" role="tab" data-id="${p.id}">${esc(p.label)}</button>`).join('');
-  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => select(presets.find(p => p.id === t.dataset.id))));
+  document.querySelectorAll('#tabs .tab').forEach(t => t.addEventListener('click', () => select(presets.find(p => p.id === t.dataset.id))));
   select(presets[0]);
 });
 </script>

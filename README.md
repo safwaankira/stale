@@ -18,7 +18,7 @@ We asked Gemini 4 everyday crypto questions with web search off (9 Dec 2026, ans
 |---|---|
 | Numbers found | 32 |
 | Wrong against CMC | **23 (72%)** |
-| Median error of a wrong price / market cap / supply | **69%** |
+| Median error of a wrong price / market cap / supply | **67%** |
 | When the wrong numbers were last true | BTC, ETH, BNB answers: **5 to 18 Nov 2026** (about 5 weeks old). XRP and SOL price: **7 to 22 Jan 2026** (about 11 months old) |
 | Correct | 9: fixed facts (BTC 21M cap, XRP 100B max supply, USDT ≈ $1), the top-3 ranks plus BNB at #5, and BTC circulating supply |
 

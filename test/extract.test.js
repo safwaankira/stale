@@ -75,3 +75,11 @@ test('an unknown uppercase subject stops a price falling back to the last coin',
 test('peaked / expected-to-hit are skipped', () => {
   assert.deepStrictEqual(kinds('Bitcoin peaked at $109,000. Analysts expect Ethereum to hit $8,000 next year.'), []);
 });
+
+test('a stop-listed ticker still ends the previous coin\'s clause', () => {
+  assert.deepStrictEqual(kinds('SOL is $60, AI is $0.50.'), [['price', 'SOL', 60]]);
+});
+
+test('skip words only look at the claim\'s own clause', () => {
+  assert.deepStrictEqual(kinds('Bitcoin peaked at $109,000 before falling to $60,000 today.'), [['price', 'BTC', 60000]]);
+});
