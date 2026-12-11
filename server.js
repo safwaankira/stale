@@ -72,7 +72,8 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  const ip = (req.headers['fly-client-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0];
+  // Fly sets fly-client-ip itself; never trust x-forwarded-for, clients can spoof it.
+  const ip = (req.headers['fly-client-ip'] || req.socket.remoteAddress || '').toString().trim();
   try {
     if (req.method === 'OPTIONS') return send(res, 204, '');
     if (url.pathname === '/health') return send(res, 200, { ok: true });
@@ -105,7 +106,7 @@ const server = http.createServer(async (req, res) => {
     if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'Not found', 'text/plain');
     return send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || 'application/octet-stream');
   } catch (e) {
-    return send(res, 400, { error: e.message });
+    return send(res, e.status || 400, { error: e.message });
   }
 });
 
