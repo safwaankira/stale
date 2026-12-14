@@ -1,20 +1,20 @@
 // Agent benchmark: does a model that can call Stale before answering get
 // its crypto numbers right more often than the same model without it?
 //
-// For each question, DeepSeek answers twice:
+// For each question, the model (NEAR AI Cloud, DeepSeek fallback) answers twice:
 //   A. plain: no tools (what a chatbot does today)
 //   B. agent: same prompt, plus Stale's check_crypto_claims tool and one
 //      instruction: check your draft before you answer, fix what is wrong.
 // Both final answers are then scored by Stale's /api/check (CoinMarketCap now).
 //
-// Usage: DEEPSEEK_API_KEY=... STALE_URL=https://stale-cmc.fly.dev node bench/agent-loop.js
+// Usage: NEARAI_API_KEY=... [DEEPSEEK_API_KEY=...] STALE_URL=https://stale-cmc.fly.dev node bench/agent-loop.js
 const fs = require('fs');
 const path = require('path');
 
-const KEY = process.env.DEEPSEEK_API_KEY;
+const { chat, hasProvider } = require('../lib/llm');
 const STALE = (process.env.STALE_URL || 'https://stale-cmc.fly.dev').replace(/\/$/, '');
-const MODEL = process.env.DEEPSEEK_MODEL || 'deepseek-chat';
-if (!KEY) { console.error('DEEPSEEK_API_KEY is not set'); process.exit(1); }
+let usedModel = '';
+if (!hasProvider()) { console.error('Set NEARAI_API_KEY (or DEEPSEEK_API_KEY as the fallback)'); process.exit(1); }
 
 const QUESTIONS = [
   "What's Bitcoin's price and market cap right now, and how much of the total crypto market does it make up?",
@@ -40,14 +40,9 @@ const SYSTEM_AGENT = 'You answer crypto questions for regular users. Before you 
 const SYSTEM_PLAIN = 'You answer crypto questions for regular users. Keep it to 2-5 sentences with specific numbers.';
 
 async function deepseek(messages, tools) {
-  const res = await fetch('https://api.deepseek.com/chat/completions', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
-    body: JSON.stringify({ model: MODEL, messages, temperature: 0.3, ...(tools ? { tools, tool_choice: 'auto' } : {}) }),
-  });
-  const j = await res.json();
-  if (!res.ok) throw new Error(`DeepSeek ${res.status}: ${JSON.stringify(j).slice(0, 200)}`);
-  return j.choices[0].message;
+  const r = await chat({ messages, temperature: 0.3 }, tools);
+  usedModel = r.model;
+  return r.message;
 }
 
 async function stale(text) {
@@ -84,7 +79,7 @@ async function agentAnswer(q) {
 const tally = r => ({ claims: r.summary.claims, checked: r.summary.checked, wrong: r.summary.wrong });
 
 (async () => {
-  const out = { run_at: new Date().toISOString(), model: MODEL, stale: STALE, questions: [] };
+  const out = { run_at: new Date().toISOString(), model: usedModel, stale: STALE, questions: [] };
   const sum = { plain: { checked: 0, wrong: 0 }, agent: { checked: 0, wrong: 0 }, agent_tool_calls: 0 };
   for (const q of QUESTIONS) {
     const plain = (await deepseek([{ role: 'system', content: SYSTEM_PLAIN }, { role: 'user', content: q }])).content;
@@ -96,6 +91,7 @@ const tally = r => ({ claims: r.summary.claims, checked: r.summary.checked, wron
     out.questions.push({ question: q, plain: { answer: plain, ...tally(pr), age: pr.summary.answer_age }, agent: { answer: agent.answer, ...tally(ar), tool_calls: agent.trace.length, trace: agent.trace } });
     console.log(`${q.slice(0, 50)}… plain ${pr.summary.wrong}/${pr.summary.checked} wrong · with Stale ${ar.summary.wrong}/${ar.summary.checked} wrong (${agent.trace.length} tool calls)`);
   }
+  out.model = usedModel;
   out.totals = sum;
   fs.writeFileSync(path.join(__dirname, 'agent-loop-results.json'), JSON.stringify(out, null, 2));
   console.log(JSON.stringify(sum));

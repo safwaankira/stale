@@ -4,7 +4,7 @@
 
 Paste any ChatGPT, Gemini, Grok or Claude answer about crypto. Stale finds every price, market cap, rank, supply, % change, BTC dominance and Fear & Greed number in it, checks each one against live CoinMarketCap data, and strikes out the wrong ones in red with the real value next to them.
 
-- **Live:** https://stale-cmc.fly.dev (no login, opens on a real Gemini answer already checked; "Watch an agent fix itself" runs DeepSeek + Stale live)
+- **Live:** https://stale-cmc.fly.dev (no login, opens on a real Gemini answer already checked; "Watch an agent fix itself" runs NEAR AI Cloud (DeepSeek fallback) + Stale live)
 - **Track:** AI Agents and Automation
 - **Demo video (42 s):** [stale-cmc.fly.dev/demo.mp4](https://stale-cmc.fly.dev/demo.mp4)
 
@@ -23,7 +23,7 @@ Paste any ChatGPT, Gemini, Grok or Claude answer about crypto. Stale finds every
 
 What was right: numbers that rarely move (BTC's 21M cap, XRP's 100B max supply, USDT at $1, the top 3 ranks). What was wrong: everything that moves with the market. Gemini's Bitcoin numbers were 5 weeks out of date while its XRP numbers were 11 months out, in the same session, in the same tone. Re-run: `node bench/run.js` (last run with its CMC call log: [`bench/results.json`](bench/results.json)).
 
-**2. The same model with Stale as a tool.** [`bench/agent-loop.js`](bench/agent-loop.js) asks DeepSeek 8 questions twice: once plain, once with `check_crypto_claims` available and one instruction (check your draft, fix what's wrong). Both final answers are then checked by Stale from scratch against CMC.
+**2. The same model with Stale as a tool.** [`bench/agent-loop.js`](bench/agent-loop.js) asks DeepSeek (the saved results below are from the DeepSeek API; the script now tries NEAR AI Cloud first) 8 questions twice: once plain, once with `check_crypto_claims` available and one instruction (check your draft, fix what's wrong). Both final answers are then checked by Stale from scratch against CMC.
 
 | DeepSeek V3 | Numbers checked | Wrong |
 |---|---|---|
@@ -46,7 +46,7 @@ Ranges count too ("$130–170", "#6–#7" is right if CMC's value is inside), an
 
 ### Watch an agent fix itself (live on the page)
 
-`POST /api/agent` ([`lib/agent.js`](lib/agent.js)) runs the loop in front of you: DeepSeek drafts from memory, Stale checks the draft, DeepSeek rewrites using the CMC values, and Stale checks the rewrite again. Caps are in code: 4 runs a minute per visitor, 300 a day, answers cached 15 minutes.
+`POST /api/agent` ([`lib/agent.js`](lib/agent.js)) runs the loop in front of you with NEAR AI Cloud (DeepSeek fallback, used automatically on error, timeout, 402/429/5xx): the model drafts from memory, Stale checks the draft, the model rewrites using the CMC values, and Stale checks the rewrite again. Caps are in code: 4 runs a minute per visitor, 300 a day, answers cached 15 minutes.
 
 ### For other agents: an MCP tool
 
@@ -100,6 +100,7 @@ git clone https://github.com/safwaankira/stale && cd stale
 CMC_API_KEY=your_key node server.js     # http://localhost:8080
 npm test                                 # offline tests for the extractor and the verdict rules
 CMC_API_KEY=your_key node bench/run.js   # re-run the Gemini benchmark
+NEARAI_API_KEY=your_key node bench/agent-loop.js   # agent benchmark; set DEEPSEEK_API_KEY too for the fallback (see .env.example)
 ```
 
 Node 18+, no dependencies. Deployed on Fly.io (`fly.toml`, `Dockerfile`); the key lives in a Fly secret, never in the repo.
