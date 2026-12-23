@@ -42,7 +42,7 @@ A plain `quotes/latest` call answers "what is SOL's price". It can't read "Solan
 4. **Date the answer:** for every wrong price or market cap, walk back through the coin's daily CMC history to the latest day the number was within 5%. The median of those dates is when the model's numbers were last true ("These numbers were last true around 5 Nov 2026").
 5. **Show its work:** every mark links to the endpoint, the JSON field (`data[id=5426].quote.USD.price`), and CMC's own timestamp; a 12-month chart shows the coin's real curve against the AI's number and the day they last met; an API receipts table lists every CMC call behind the check.
 
-Ranges count too ("$130–170", "#6–#7" is right if CMC's value is inside), and hedged history ("has historically ranged 40–60%", "as of early 2025") is skipped, not marked. Rules decide, no model guesses. If a number can't be tied to a coin it is left alone, and a missing CMC field is reported as "unverifiable", never as right or wrong.
+Ranges count too ("$130–170", "#6–#7" is right if CMC's value is inside), and hedged history ("has historically ranged 40–60%", "was $20,000 as of mid-2022") is skipped, not marked, while a single number stated as current is checked even under an old date ("as of mid-2025, Bitcoin trades around $67,000"). Rules decide, no model guesses. If a number can't be tied to a coin it is left alone, and a missing CMC field is reported as "unverifiable", never as right or wrong.
 
 ### Watch an agent fix itself (live on the page)
 
