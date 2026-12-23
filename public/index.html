@@ -111,6 +111,9 @@
   pre.code { font-family: var(--mono); font-size: 12px; background: var(--ink); color: #f6f1e7; padding: 12px 14px; overflow-x: auto; border-radius: 3px; margin: 10px 0 0; white-space: pre-wrap; }
   #mcp-out { max-height: 340px; overflow-y: auto; }
   footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  footer p { margin: 0; flex-basis: 100%; }
+  .vote { margin: 22px 0 0; padding-top: 14px; border-top: 1px dashed var(--rule); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 16px; }
+  .vote[hidden] { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   @media (prefers-reduced-motion: no-preference) {
     .claim.wrong .old, .claim.wrong .new { animation: ink .35s ease-out both; animation-delay: calc(var(--i) * 90ms); }
@@ -139,6 +142,7 @@
       <p class="age" id="age" hidden></p>
       <div class="chart" id="chart" hidden></div>
       <div class="answer" id="answer">Loading…</div>
+      <div class="vote" id="vote" hidden><span id="vote-msg" role="status">Was this check useful?</span><button class="tab" data-useful="1">Yes</button><button class="tab" data-useful="0">No</button></div>
     </div>
     <aside class="side">
       <h2>Every number, checked</h2>
@@ -152,7 +156,7 @@
     <textarea id="input" placeholder="Paste an answer from ChatGPT, Gemini, Grok, Claude, a newsletter or a tweet…"></textarea>
     <div class="row">
       <button class="go" id="go">Check it</button>
-      <span class="hint">Nothing is stored. Each check uses the latest CoinMarketCap snapshot (refreshed every few minutes).</span>
+      <span class="hint">Your text isn’t stored. Each check uses the latest CoinMarketCap snapshot (refreshed every few minutes).</span>
       <span class="err" id="err" role="alert"></span>
     </div>
   </div>
@@ -191,13 +195,26 @@
 
   <footer>
     <span>Data: CoinMarketCap Pro API (<code>/v1/cryptocurrency/listings/latest</code>, <code>/v1/cryptocurrency/map</code>, <code>/v1/global-metrics/quotes/latest</code>, <code>/v3/fear-and-greed/latest</code>, <code>/v2/cryptocurrency/quotes/historical</code>). Not financial advice.</span>
-    <a href="https://github.com/safwaankira/stale">Source on GitHub</a>
+    <span><a href="https://github.com/safwaankira/stale/issues/new">Report a wrong check</a> · <a href="https://github.com/safwaankira/stale">Source on GitHub</a></span>
+    <p>Privacy: Stale keeps daily totals of visits, checks and votes. It uses no cookies and doesn’t save your text or IP address. The agent demo sends your question to NEAR AI, or DeepSeek if NEAR is down.</p>
   </footer>
 </div>
 
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Opening the site once at /#mine leaves this browser out of the usage counts; /#not-mine undoes it.
+let mine = false;
+try {
+  if (location.hash === '#mine') localStorage.setItem('stale-mine', '1');
+  if (location.hash === '#not-mine') localStorage.removeItem('stale-mine');
+  mine = localStorage.getItem('stale-mine') === '1';
+} catch {}
+const post = (url, body, from) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-stale-from': from, ...(mine ? { 'x-stale-mine': '1' } : {}) }, body: JSON.stringify(body) });
+// Count a visit only when someone really scrolls, taps or types, so page loads by bots don't count.
+const signs = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+const seen = e => { if (!e.isTrusted) return; signs.forEach(s => removeEventListener(s, seen)); post('/api/seen', {}, 'page').catch(() => {}); };
+signs.forEach(s => addEventListener(s, seen, { passive: true }));
 let presets = [], current = null, lastText = '';
 $('#mcp').textContent = `claude mcp add --transport http stale ${location.origin}/mcp`;
 
@@ -306,7 +323,7 @@ $('#agent-go').addEventListener('click', async () => {
   const q = $('#agent-q').value.trim(); if (!q) return;
   $('#agent-err').textContent = ''; $('#agent-go').disabled = true; $('#agent-note').textContent = 'Drafting, checking, rewriting…';
   try {
-    const res = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q }) });
+    const res = await post('/api/agent', { question: q }, 'page');
     const r = await res.json(); if (!res.ok) throw new Error(r.error || 'Agent failed');
     drawAgent(r, false);
   } catch (e) { $('#agent-err').textContent = e.message; $('#agent-note').textContent = ''; }
@@ -327,12 +344,13 @@ async function run(text, meta) {
   $('#err').textContent = '';
   $('#go').disabled = true;
   try {
-    const res = await fetch('/api/check', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
+    const res = await post('/api/check', { text }, meta ? 'sample' : 'paste');
     const r = await res.json();
     if (!res.ok) throw new Error(r.error || 'Check failed');
     if (my !== reqSeq) return;
     lastText = text;
     render(text, r, meta);
+    $('#vote').hidden = Boolean(meta);
     if (!meta) $('#sheet').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) { $('#err').textContent = e.message; if (meta) $('#answer').textContent = e.message; }
   finally { $('#go').disabled = false; }
@@ -349,10 +367,18 @@ $('#try-mcp').addEventListener('click', async () => {
   const out = $('#mcp-out'); out.hidden = false; out.textContent = 'POST /mcp tools/call check_crypto_claims …';
   const req = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'check_crypto_claims', arguments: { text: lastText } } };
   try {
-    const r = await (await fetch('/mcp', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req) })).json();
+    const r = await (await post('/mcp', req, 'page')).json();
     out.textContent = '→ ' + JSON.stringify({ method: req.method, params: { name: req.params.name, arguments: { text: lastText.slice(0, 60) + '…' } } }) + '\n\n← ' + (r.result ? r.result.content[0].text : JSON.stringify(r.error));
   } catch (e) { out.textContent = e.message; }
 });
+document.querySelectorAll('#vote button').forEach(b => b.addEventListener('click', async () => {
+  const useful = b.dataset.useful === '1', msg = $('#vote-msg');
+  try {
+    if (!(await post('/api/vote', { useful }, 'page')).ok) throw 0;
+    document.querySelectorAll('#vote button').forEach(x => x.remove());
+    msg.innerHTML = useful ? 'Thanks, noted.' : 'Thanks. <a href="https://github.com/safwaankira/stale/issues/new">Tell us what was wrong</a>';
+  } catch { msg.textContent = 'That didn’t send. Try again?'; }
+}));
 $('#go').addEventListener('click', () => { const t = $('#input').value.trim(); if (t) { document.querySelectorAll('#tabs .tab').forEach(t => t.setAttribute('aria-selected', 'false')); run(t, null); } });
 
 fetch('/api/presets').then(r => r.json()).then(d => {

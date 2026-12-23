@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Stale: who used it</title><link rel="icon" href="/favicon.svg">
+<style>
+:root{--ink:#1d1b17;--paper:#f6f1e7;--red:#c8231c;--rule:#d8cfbd;--muted:#6d665a}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.45 Newsreader,Georgia,serif}
+main{max-width:900px;margin:auto;padding:28px 20px 60px}
+.stamp{display:inline-block;font:600 20px ui-monospace,monospace;letter-spacing:.18em;color:var(--red);border:3px solid var(--red);padding:4px 12px;transform:rotate(-4deg);border-radius:4px}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.08;margin:28px 0 6px}h1 b{color:var(--red)}
+.muted{color:var(--muted);font-size:15px;margin:0 0 20px;max-width:640px}
+form{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:24px}label{display:grid;gap:4px}
+input,button{font:15px ui-monospace,monospace;padding:10px 12px;border:1.5px solid var(--ink);border-radius:3px;background:#fffdf8;color:inherit}
+button{background:var(--ink);color:var(--paper);cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.err{color:var(--red);flex-basis:100%;margin:0}
+.scroll{overflow-x:auto;background:#fffdf8;border:1px solid var(--rule)}table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--rule);white-space:nowrap}th{font-size:13px;color:var(--muted);font-weight:400}th:first-child,td:first-child{text-align:left}
+tr:last-child td{border:0}td{font-variant-numeric:tabular-nums}.zero{color:#978e7d}
+</style></head><body><main>
+<span class="stamp">STALE</span>
+<form id="f"><label>Stats key<input id="k" type="password" autocomplete="current-password" required></label><button>Show the counts</button><p class="err" id="e" role="alert"></p></form>
+<div id="out" hidden><h1 id="h"></h1><p class="muted" id="sub"></p><p class="err" id="warn"></p>
+<div class="scroll"><table><thead><tr><th>Day (IST)</th><th>Visited</th><th>Used it</th><th>Own text checked</th><th>Agent runs</th><th>API callers</th><th>MCP callers</th><th>Useful: yes / no</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted" style="margin-top:14px">Visited: someone scrolled, tapped or typed. Used it: they checked their own text or ran the agent. The sample that loads by itself is never counted. People sharing one network count as one. API and MCP callers can be scripts. <span id="star"></span></p></div>
+</main><script>
+const $=s=>document.querySelector(s), n=x=>x||0;
+$('#f').addEventListener('submit',async ev=>{ev.preventDefault();$('#e').textContent='';
+ try{const r=await fetch('/api/stats',{headers:{'x-stats-key':$('#k').value}}),d=await r.json();if(!r.ok)throw Error(d.error);
+  const last=new Date(Date.parse(d.today)-6*864e5).toISOString().slice(0,10),week=d.days.filter(x=>x.day>=last),sum=(a,f)=>a.reduce((t,x)=>t+n(x[f]),0);
+  const u=sum(week,'users'),v=sum(week,'visitors');
+  $('#h').innerHTML=`About <b>${u}</b> daily user${u===1?'':'s'}, added up over the last 7 days`;
+  $('#sub').textContent=`Out of ${v} daily visitor${v===1?'':'s'}. Each person counts once a day, so someone who came on 3 days is counted 3 times.`;
+  $('#warn').textContent=d.saved?'':'Counts are not being saved to disk. They will be lost at the next restart.';
+  const cell=x=>`<td class="${x==='0'||x===0?'zero':''}">${x}</td>`;
+  $('#rows').innerHTML=d.days.map(x=>`<tr><td>${x.day}${x.restarts?' *':''}</td>${[n(x.visitors),n(x.users),n(x.checks),n(x.agent_runs),n(x.api_callers),n(x.mcp_callers)].map(cell).join('')}<td>${n(x.useful)} / ${n(x.not_useful)}</td></tr>`).join('')||'<tr><td colspan="8">Nobody yet.</td></tr>';
+  $('#star').textContent=d.days.some(x=>x.restarts)?'* The server restarted that day, so someone may be counted twice.':'';
+  $('#f').hidden=true;$('#f').style.display='none';$('#out').hidden=false;
+ }catch(e){$('#e').textContent=e.message||'Could not load the counts.'}});
+</script></body></html>

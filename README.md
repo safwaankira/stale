@@ -76,6 +76,8 @@ ETH trades at $1,477 and is ranked #2.
 | `GET /v3/fear-and-greed/latest` | CMC Fear & Greed value | [`lib/verify.js`](lib/verify.js) |
 | `GET /v2/cryptocurrency/quotes/historical?interval=daily` | 12 months of daily price and market cap per coin, to find the last day a wrong number was true | [`lib/cmc.js`](lib/cmc.js), [`lib/verify.js`](lib/verify.js) |
 
+**Usage counts and privacy.** Stale keeps daily totals only: visits, checks, agent runs, API and MCP callers, and useful/not useful votes ([`lib/usage.js`](lib/usage.js)). No cookies, and no text or IP addresses are saved. The sample check that runs on page load is never counted. Totals sit behind a key at `/stats`; without `STATS_KEY` set, that page doesn't exist. To leave yourself out, open the site once at `/#mine`, or send `x-stale-mine: 1` from scripts and MCP clients.
+
 **Evidence of real calls** (request and response, key redacted): [`docs/evidence/`](docs/evidence/): listings, map, global metrics, Fear & Greed, historical quotes, and Stale's own API and MCP responses. Every Stale response also returns its own `calls` log (endpoint, HTTP status, CMC timestamp, credits, latency); see [`docs/evidence/stale_api_check.txt`](docs/evidence/stale_api_check.txt).
 
 ## What the API made possible, and where it got in the way
