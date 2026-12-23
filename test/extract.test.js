@@ -172,3 +172,76 @@ test('adversarial: other clear present-tense wordings are checked', () => {
 test('history and a current price in one answer: only the current one is checked', () => {
   assert.deepStrictEqual(kinds('Bitcoin was $20,000 in mid-2022. As of mid-2025, it trades around $67,000.'), [['price', 'BTC', 67000]]);
 });
+
+// Ranks in text order, each with the coin it is tied to.
+const rankIndex = buildIndex([...coins.slice(0, 4), coin(5426, 'Solana', 'SOL', 5), coin(1839, 'BNB', 'BNB', 6), coin(7083, 'Uniswap', 'UNI', 30)], []);
+const ranks = (t) => extractClaims(t, rankIndex).claims.filter(c => c.kind === 'rank').map(c => `${c.mention.coin.symbol} ${c.raw}`);
+
+test('coins swapping or moving between ranks is not a rank claim', () => {
+  for (const t of [
+    'Tether sits third at $1.00. Note that XRP and Tether often swap between the #3 and #4 spots depending on daily price moves.',
+    'XRP and Tether trade places at #3 and #4.',
+    'XRP and Tether alternate between third and fourth.',
+    'XRP and Tether alternate between third-largest and fourth-largest.',
+    'The #3 and #4 spots shift between USDT, XRP and BNB.',
+    'By market cap rank, Tether often flips with XRP for #3.',
+    'Ranks 3-5 shift frequently.',
+    'Ranks #3-#5 shift frequently among Tether, XRP and BNB.',
+    'XRP and Tether compete for the #3 spot.',
+    'By market cap, XRP moves between #3 and #5.',
+  ]) assert.deepStrictEqual(ranks(t), [], t);
+});
+
+test('adversarial: other ways to say the ranks move', () => {
+  for (const t of [
+    'XRP and Tether often swap between the **#3** and **#4** spots.',
+    'Tether (#3) and XRP (#4) often swap places.',
+    'The #3, #4 and #5 spots rotate between Tether, XRP and BNB.',
+    'At #3 and #4, XRP and Tether trade places often.',
+    'XRP and Tether alternate as the third- and fourth-largest coins.',
+    'The #4 spot changes hands often between XRP and BNB.',
+    'XRP and BNB, which vie for the #4 spot, are close.',
+    'Positions #3 and #4 are often swapped between XRP and Tether.',
+    'XRP and BNB jockey for position at #4 and #5.',
+    'XRP and Tether keep swapping positions between number 3 and number 4 by market cap.',
+  ]) assert.deepStrictEqual(ranks(t), [], t);
+});
+
+test('real rank claims are still checked, also next to a swapping clause', () => {
+  for (const [t, want] of [
+    ['Tether is #3 and XRP is #4.', ['USDT #3', 'XRP #4']],
+    ['XRP ranks #4, behind Tether at #3.', ['XRP #4', 'USDT #3']],
+    ['Solana is ranked #5.', ['SOL #5']],
+    ['Solana sits at rank #6–#7 by market cap.', ['SOL #6–#7']],
+    ['Solana is ranked #5, while XRP and Tether swap between #3 and #4.', ['SOL #5']],
+    ['Solana is #5 and XRP and Tether trade places at #3 and #4.', ['SOL #5']],
+    ['XRP and Tether swap between #3 and #4 and Solana is ranked #5.', ['SOL #5']],
+    ['XRP and Tether often swap between #3 and #4. Solana is ranked #5.', ['SOL #5']],
+    ['Tether is #3 and XRP is #4, though they often swap places.', ['USDT #3', 'XRP #4']],
+    ['Tether is #3, often swapping places with XRP at #4.', ['USDT #3']],
+  ]) assert.deepStrictEqual(ranks(t), want, t);
+});
+
+test('"swap", "trade" and "move" in another sense do not hide a real rank', () => {
+  for (const [t, want] of [
+    ['Solana is ranked #5 and has low swap fees.', ['SOL #5']],
+    ['Solana, popular for token swaps, is ranked #5.', ['SOL #5']],
+    ['Uniswap is ranked #30 and handles token swaps.', ['UNI #30']],
+    ['Swap fees aside, Solana holds the #5 spot.', ['SOL #5']],
+    ['You can swap #3 Tether for #4 XRP.', ['USDT #3', 'XRP #4']],
+    ['XRP trades at #4 by market cap.', ['XRP #4']],
+    ['XRP is the #4 coin and moves fast.', ['XRP #4']],
+    ['XRP recently moved up to the #4 spot.', ['XRP #4']],
+    ['By market cap rank, Solana competes with BNB at #6.', ['BNB #6']],
+  ]) assert.deepStrictEqual(ranks(t), want, t);
+});
+
+test('20,000 characters of rank text stay fast', () => {
+  extractClaims('XRP is #4, swap', rankIndex);
+  for (const s of ['#3,', '#3 and ', 'swap with aaaa bbbb cccc ', 'swap places ', 'third and ', ' ', '**#3** ', 'XRP and Tether often swap between the #3 and #4 spots, ']) {
+    const t = ('#3 swap ' + s.repeat(Math.ceil(20000 / s.length))).slice(0, 20000), t0 = performance.now();
+    extractClaims(t, rankIndex);
+    const ms = performance.now() - t0;
+    assert.ok(ms < 60, `${ms.toFixed(1)} ms on ${JSON.stringify(s)}`);
+  }
+});
